@@ -1,0 +1,14 @@
+{
+  "id": "the-finals",
+  "name": "THE FINALS",
+  "author": "Caswan",
+  "version": 1,
+  "obs": { "gameSource": "THE FINALS", "sceneMatch": "Portrait HUD", "sceneIdle": "Lobby" },
+  "hud": {
+    "left": [0.026, 0.815, 0.19, 0.97],
+    "right": [0.8, 0.815, 0.975, 0.97],
+    "brightness": 170,
+    "defaultMin": 0.025
+  },
+  "theme": { "accent": "#D21F3C" }
+}

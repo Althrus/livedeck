@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rekap Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1a20;--sf:#252128;--ln:#322d38;--tx:#f1f2f4;--mu:#aeabb4;--rd:#d21f3c;box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.5 "Poppins",system-ui,sans-serif;max-width:520px;margin:0 auto;
+  padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+canvas{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--ln);background:#000}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+button{font:600 14px "Poppins",sans-serif;color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;cursor:pointer}
+.pri{background:var(--rd);border-color:var(--rd)}
+#none{color:var(--mu);margin:16px 0}
+</style>
+</head>
+<body>
+<p id="none" hidden>Belum ada rekap. Buat dulu lewat Panel live (tombol Buat rekap sekarang), lalu tekan Muat ulang.</p>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="row"><button class="pri" id="dl">Unduh PNG</button><button id="re">Muat ulang</button></div>
+<script>
+const c=document.getElementById("c"), x=c.getContext("2d"), fmt=n=>(+n||0).toLocaleString("id-ID");
+function rr(x0,y0,w,h,r){x.beginPath(); x.roundRect?x.roundRect(x0,y0,w,h,r):x.rect(x0,y0,w,h)}
+function draw(r){
+  x.fillStyle="#1d1a20"; x.fillRect(0,0,1080,1920);
+  const g=x.createRadialGradient(0,0,0,0,0,900); g.addColorStop(0,"rgba(210,31,60,.28)"); g.addColorStop(1,"rgba(210,31,60,0)"); x.fillStyle=g; x.fillRect(0,0,1080,1920);
+  x.textBaseline="alphabetic";
+  x.fillStyle="#d21f3c"; x.font="700 30px Outfit"; x.fillText("REKAP LIVE",80,190);
+  x.fillStyle="#f1f2f4"; x.font="italic 800 120px Outfit"; x.fillText("TERIMA KASIH",80,320); x.fillStyle="#d21f3c"; x.fillText(".",80+x.measureText("TERIMA KASIH").width,320);
+  const mins=Math.max(1,Math.round((r.endedAt-r.startedAt)/60000)), d=new Date(r.endedAt);
+  x.fillStyle="#aeabb4"; x.font="500 32px Poppins"; x.fillText(d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+"  ·  "+mins+" menit",80,390);
+  const st=[["Puncak viewers",r.peak],["Total penonton",r.total],["Likes",r.likes],["Gift",r.gifts],["Coin gift",r.coins],["Pengikut baru",r.followers]];
+  st.forEach((s,i)=>{const cx=80+(i%2)*470,cy=470+Math.floor(i/2)*230;
+    x.fillStyle="#252128"; rr(cx,cy,450,200,28); x.fill(); x.strokeStyle="#322d38"; x.lineWidth=2; x.stroke();
+    x.fillStyle="#aeabb4"; x.font="700 24px Outfit"; x.fillText(s[0].toUpperCase(),cx+32,cy+60);
+    x.fillStyle="#f1f2f4"; x.font="800 84px Outfit"; x.fillText(fmt(s[1]),cx+32,cy+150);});
+  const top=r.top||[], ty=1200;
+  x.fillStyle="#d21f3c"; x.font="700 30px Outfit"; x.fillText("TOP GIFTER",80,ty);
+  if(!top.length){x.fillStyle="#aeabb4"; x.font="500 32px Poppins"; x.fillText("Belum ada gift sesi ini",80,ty+70)}
+  top.forEach((t,i)=>{const y=ty+40+i*110;
+    x.fillStyle="#252128"; rr(80,y,920,92,24); x.fill(); x.strokeStyle="#322d38"; x.stroke();
+    x.fillStyle=i===0?"#d21f3c":"#aeabb4"; x.font="800 44px Outfit"; x.fillText(String(i+1),116,y+62);
+    x.fillStyle="#f1f2f4"; x.font="600 36px Poppins"; let n=t.name; while(x.measureText(n).width>560&&n.length>3)n=n.slice(0,-2); if(n!==t.name)n+="…"; x.fillText(n,190,y+60);
+    x.textAlign="right"; x.font="800 40px Outfit"; x.fillText(fmt(t.coins),968,y+62); x.textAlign="left";});
+  x.fillStyle="#aeabb4"; x.font="500 28px Poppins"; x.fillText("Sampai jumpa di live berikutnya",80,1810);
+}
+async function load(){
+  try{await document.fonts.load("800 80px Outfit");await document.fonts.load("500 30px Poppins");await document.fonts.load("700 30px Outfit")}catch(e){}
+  let r=null; try{r=await (await fetch("/recap.json")).json()}catch(e){}
+  document.getElementById("none").hidden=!!r; if(r) draw(r); else {x.fillStyle="#1d1a20";x.fillRect(0,0,1080,1920)}
+}
+document.getElementById("re").onclick=load;
+document.getElementById("dl").onclick=()=>c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="rekap-live.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+load();
+</script>
+</body>
+</html>

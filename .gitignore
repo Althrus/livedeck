@@ -1,0 +1,10 @@
+node_modules/
+.env
+data/*
+!data/.gitkeep
+*.log
+log.txt
+settings.json
+obs-password.txt
+.DS_Store
+Thumbs.db

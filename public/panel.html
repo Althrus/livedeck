@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panel Kontrol Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1a20;--sf:#252128;--ln:#322d38;--tx:#f1f2f4;--mu:#aeabb4;--in:#17141b;--rd:#d21f3c;box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.5 "Poppins",system-ui,sans-serif;max-width:560px;margin:0 auto;
+  padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+h1{font:800 26px "Outfit",sans-serif}h1 span{color:var(--rd)}
+h2{font:700 13px "Outfit",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:16px;margin-top:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:6px 12px}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--ln)}.chip.on i{background:var(--rd)}.chip.on{color:var(--tx)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:600 14px "Poppins",sans-serif;color:var(--tx);background:var(--in);border:1px solid var(--ln);border-radius:14px;padding:14px 10px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}button.pri{background:var(--rd);border-color:var(--rd)}
+textarea,input{width:100%;font:500 15px "Poppins",sans-serif;color:var(--tx);background:var(--in);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+textarea{min-height:104px;resize:vertical}
+p{font-size:13px;color:var(--mu)}a{color:var(--tx)}
+#sys{font-size:13px;color:var(--mu);margin-top:8px}
+.warn{display:none;margin-top:10px;font-size:13px;color:var(--tx);background:rgba(210,31,60,.15);border:1px solid var(--rd);border-radius:12px;padding:8px 12px}
+.f{display:grid;grid-template-columns:1fr 110px;gap:8px 12px;align-items:center;margin-bottom:8px}
+.f label{font-size:13px;color:var(--mu)}.f input,.f textarea{margin:0}.f input[type=checkbox]{width:22px;height:22px;justify-self:end;accent-color:var(--rd)}
+.f.w{grid-template-columns:1fr}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);max-width:520px;width:calc(100% - 32px);background:var(--sf);border:1px solid var(--rd);border-radius:14px;padding:12px 16px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#hudv{font-size:13px;color:var(--mu);margin:0 0 10px}
+</style>
+</head>
+<body>
+<h1>Panel live<span>.</span></h1>
+<div class="chips"><div class="chip" id="cT"><i></i>TikTok</div><div class="chip" id="cO"><i></i>OBS</div><div class="chip" id="cS"><i></i>Panel</div></div>
+<div id="sys"></div>
+<div class="warn" id="obsWarn">OBS belum tersambung. Pindah scene otomatis (match &harr; lobby) tidak aktif.</div>
+
+<div class="card"><h2>Tampilan overlay</h2>
+  <a href="/editor" target="_blank" rel="noopener"><button class="pri" style="width:100%">Buka editor overlay</button></a>
+  <p style="margin-top:10px">Atur posisi, ukuran, tema, dan opsi tiap widget dengan menyeret di kanvas. Perubahan langsung terlihat di OBS.</p></div>
+
+<div class="card"><h2>Tes tanpa live</h2>
+  <div class="grid"><button class="pri" data-c="testGift">Tes alert gift</button><button data-c="testGoal">Tes target tercapai</button>
+  <button data-c="testBigGift">Tes gift besar</button><button data-c="testFollow">Tes pengikut baru</button>
+  <button data-c="resetGoal">Reset target gift</button></div></div>
+
+<div class="card"><h2>Mini-game interaktif</h2>
+  <p style="margin:0 0 10px">Nyalakan widget-nya di <a href="/editor" target="_blank" rel="noopener" style="color:var(--rd)">editor overlay</a> (Boss battle, Tarik tambang tim, Toples koin). Atur HP boss, nama tim, dll. di Pengaturan di bawah.</p>
+  <div class="grid"><button data-c="testBossHit">Tes pukulan boss</button><button data-c="bossReset">Reset boss</button>
+  <button data-c="testWarPush" data-x='{"side":"a"}'>Tes dorong tim 1</button><button data-c="testWarPush" data-x='{"side":"b"}'>Tes dorong tim 2</button>
+  <button data-c="warNewRound">Ronde baru</button><button data-c="warReset">Reset tim &amp; skor</button>
+  <button data-c="testJar">Tes koin</button><button data-c="testJar" data-x='{"tier":3}'>Tes koin besar</button>
+  <button data-c="jarReset" style="grid-column:1/3">Kosongkan toples</button></div>
+  <p style="margin-top:10px">Tarik tambang: penonton memilih tim dengan mengetik perintah (otomatis dari nama tim, mis. <code>!merah</code>). Like dan gift timnya mendorong bar.</p></div>
+
+<div class="card"><h2>Giveaway</h2>
+  <input id="prize" placeholder="Hadiah (opsional)" maxlength="40">
+  <div class="grid"><button class="pri" id="rJoin">Undi dari !join</button><button id="rGift">Undi dari gifter</button></div>
+  <p id="rInfo" style="margin-top:10px"></p>
+  <button id="rReset" style="width:100%;margin-top:10px">Reset peserta !join</button></div>
+
+<div class="card"><h2>Kalibrasi HUD (pindah scene otomatis)</h2>
+  <p id="hudv">Menunggu OBS...</p>
+  <div class="grid"><button class="pri" data-cal="match">Saya sedang di dalam match</button><button data-cal="lobby">Saya sedang di lobby/menu</button></div>
+  <button id="calReset" style="width:100%;margin-top:10px">Reset kalibrasi</button>
+  <p id="calv" style="margin-top:10px"></p>
+  <p><b>Cara kerja:</b> tiap detik server membaca dua area HUD di layar game (kiri-bawah dan kanan-bawah). Kalau keduanya terang cukup, dianggap sedang <i>match</i> dan OBS pindah ke scene match; kalau tidak, pindah ke scene lobby. Baca panduan lengkap di <code>docs/AUTO-SCENE.id.md</code>.</p>
+  <p><b>Kalibrasi:</b> tekan satu tombol, lalu <b>langsung pindah ke game</b> dan tunggu 5 detik (sampel diambil otomatis). Lakukan untuk match dan untuk lobby. Tombol ini hanya untuk kalibrasi, bukan untuk memindah scene.</p>
+</div>
+
+<div class="card"><h2>Pengaturan</h2><div id="form"></div>
+  <button class="pri" id="save" style="width:100%">Simpan pengaturan</button></div>
+
+<div class="card"><h2>Polling penonton</h2>
+  <textarea id="pt" placeholder="Baris 1: pertanyaan&#10;Baris 2-5: pilihan (penonton mengetik 1, 2, 3, 4)"></textarea>
+  <div class="grid"><button class="pri" id="pStart">Mulai polling</button><button id="pEnd">Akhiri polling</button></div></div>
+
+<div class="card"><h2>Pesan ke layar</h2>
+  <input id="msg" placeholder="Contoh: Giveaway 10 menit lagi" maxlength="120">
+  <button id="say" style="width:100%">Tampilkan di overlay</button></div>
+
+<div class="card"><h2>Rekap live</h2>
+  <div class="grid"><button class="pri" id="rec">Buat rekap sekarang</button><button id="open">Buka halaman rekap</button></div>
+  <p style="margin-top:10px">Rekap juga dibuat otomatis saat live berakhir.</p></div>
+
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id); let ws, filled=false, refill=false, tT;
+const url=location.protocol==="http:"?"ws://"+location.host:"ws://localhost:8080";
+const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
+function connect(){
+  ws=new WebSocket(url);
+  ws.onopen=()=>$("cS").classList.add("on");
+  ws.onclose=()=>{$("cS").classList.remove("on");setTimeout(connect,2000)};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.t==="toast"){ const t=$("toast"); t.textContent=m.text; t.classList.add("show"); clearTimeout(tT); tT=setTimeout(()=>t.classList.remove("show"),5500); return; }
+    if(m.t==="hud"){
+      if(m.error){ $("hudv").textContent="⚠ "+m.error; return; }
+      let t="HUD kiri "+(m.l*100).toFixed(1)+"% · kanan "+(m.r*100).toFixed(1)+"% · ambang "+(m.min*100).toFixed(1)+"% → "+(m.hud?"terdeteksi MATCH":"terdeteksi LOBBY/MENU")+" · scene OBS: "+(m.scene||"?");
+      if(m.missing&&m.missing.length) t+="  ⚠ Scene belum ada di OBS: "+m.missing.join(", ");
+      $("hudv").textContent=t; return; }
+    if(m.t!=="state")return; const s=m.s;
+    $("obsWarn").style.display=s.conn.obs?"none":"block";
+    $("rInfo").textContent="Peserta !join: "+s.raffle.joiners+(s.raffle.last?" · Pemenang terakhir: "+s.raffle.last:"");
+    const pc=x=>x==null?"belum":(x*100).toFixed(1)+"%";
+    const hc=s.hudCal;
+    if(hc){ $("calv").textContent=hc.enabled?"Kalibrasi tersimpan: match "+pc(hc.calOn)+" · lobby "+pc(hc.calOff)+" · ambang "+(hc.min*100).toFixed(1)+"%":"Profil \""+s.profile.name+"\" tidak memakai deteksi HUD (pindah scene otomatis nonaktif)."; document.querySelectorAll("[data-cal],#calReset").forEach(b=>b.disabled=!hc.enabled); }
+    if(s.cfg&&(!filled||refill)){ fillForm(s.cfg,s); filled=true; refill=false; }
+    $("cT").classList.toggle("on",s.conn.tiktok); $("cO").classList.toggle("on",s.conn.obs);
+    if(s.sys) $("sys").textContent="CPU "+s.sys.cpu+"%"+(s.sys.gpu!=null?" · GPU "+s.sys.gpu+"%":"")+" · RAM "+s.sys.ram+"/"+s.sys.ramTotal+" GB · Gift "+s.goalNow+"/"+s.goalMax;};
+}
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>send(Object.assign({cmd:b.dataset.c},b.dataset.x?JSON.parse(b.dataset.x):{})));
+$("pStart").onclick=()=>{const l=$("pt").value.split("\n").map(x=>x.trim()).filter(Boolean); if(l.length>=3) send({cmd:"pollStart",q:l[0],options:l.slice(1)}); else alert("Isi pertanyaan di baris 1 dan minimal 2 pilihan.")};
+$("pEnd").onclick=()=>send({cmd:"pollEnd"});
+$("say").onclick=()=>{const t=$("msg").value.trim(); if(t){send({cmd:"say",title:"Info",text:t});$("msg").value=""}};
+$("rec").onclick=()=>send({cmd:"recap"});
+$("open").onclick=()=>window.open(location.origin+"/recap","_blank");
+const F=[["profile","Profil game","s"],["goalMax","Target gift awal","n"],["goalStep","Kenaikan target tiap level","n"],["autoLevel","Target naik level otomatis","b"],
+  ["likeStep","Efek tiap kelipatan likes","n"],["bigGiftCoins","Gift besar mulai (koin)","n"],["likeUserStep","Popup tiap penonton mencapai likes (0 = mati)","n"],["greetJoin","Sapaan penonton baru","b"],
+  ["followAlert","Alert pengikut baru","b"],["sound","Suara alert","b"],["volume","Volume suara (0-100)","n"],
+  ["showConnDot","Penanda di overlay jika TikTok putus","b"],["specsText","Balasan !spek (kosong = otomatis)","t"],["joinText","Balasan !join / !tim","t"],
+  ["bossNames","Nama boss berurutan (pisah koma)","t"],["bossHp","HP boss pertama","n"],["bossGrowth","Kenaikan HP tiap level (%)","n"],["bossCoinDmg","Damage per koin gift","n"],["bossLikeDmg","Damage per like (0 = mati)","n"],
+  ["warNameA","Nama tim pertama","t"],["warNameB","Nama tim kedua","t"],["warRoundSec","Lama ronde tarik tambang (detik, 0 = tanpa batas)","n"],["warPower","Kekuatan dorongan (1-10)","n"],
+  ["cpuName","Nama CPU (kosong = otomatis)","t"],["gpuName","Nama GPU (kosong = otomatis)","t"],["ramName","Nama RAM (kosong = otomatis)","t"]];
+$("form").replaceChildren(...F.map(([k,l,t])=>{
+  const d=document.createElement("div"); d.className="f"+(t==="t"?" w":""); const la=document.createElement("label"); la.textContent=l; la.htmlFor="f_"+k;
+  const i=document.createElement(t==="s"?"select":"input"); i.id="f_"+k; if(t==="b") i.type="checkbox"; else if(t==="n") i.type="number"; else i.type="text";
+  d.append(la,i); return d;
+}));
+function fillForm(c,s){
+  const sel=$("f_profile"); sel.replaceChildren(...(s.profiles||[]).map(p=>{ const o=document.createElement("option"); o.value=p.id; o.textContent=p.name; return o; }));
+  F.forEach(([k,,t])=>{ const i=$("f_"+k); if(t==="b") i.checked=!!c[k]; else if(k==="profile") i.value=s.profile.id; else i.value=c[k]??""; });
+}
+$("save").onclick=()=>{ const o={}; F.forEach(([k,,t])=>{ const i=$("f_"+k); o[k]=t==="b"?i.checked:(t==="n"?(i.value===""?null:Number(i.value)):i.value); }); refill=true; send({cmd:"saveSettings",s:o}); };
+$("rJoin").onclick=()=>send({cmd:"raffle",source:"join",prize:$("prize").value});
+$("rGift").onclick=()=>send({cmd:"raffle",source:"gifters",prize:$("prize").value});
+$("rReset").onclick=()=>send({cmd:"raffleReset"});
+document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>send({cmd:"calibrate",mode:b.dataset.cal}));
+$("calReset").onclick=()=>send({cmd:"calibReset"});
+connect();
+</script>
+</body>
+</html>

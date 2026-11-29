@@ -1,0 +1,9 @@
+{
+  "id": "generic",
+  "name": "Generic (any game)",
+  "author": "LiveDeck",
+  "version": 1,
+  "obs": { "gameSource": "Game Capture", "sceneMatch": "Gameplay", "sceneIdle": "Lobby" },
+  "hud": null,
+  "theme": { "accent": "#D21F3C" }
+}

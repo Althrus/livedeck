@@ -1,0 +1,21 @@
+{
+  "name": "livedeck",
+  "version": "0.4.0",
+  "description": "Interactive, customizable live-stream overlay for TikTok LIVE with OBS automation and per-game profiles.",
+  "license": "MIT",
+  "main": "src/server.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node scripts/start.js",
+    "demo": "node scripts/start.js --demo",
+    "setup": "node scripts/setup.js",
+    "test": "node scripts/test.js"
+  },
+  "dependencies": {
+    "obs-websocket-js": "^5.0.6",
+    "pngjs": "^7.0.0",
+    "systeminformation": "^5.23.0",
+    "tiktok-live-connector": "^2.0.0",
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,30 @@
+# Changelog
+
+## 0.4.0 — custom elements
+- Editor: **+ Tambah** custom elements — text (live variables, rotating lines, outline, backgrounds), image/GIF, shape (gradient, glass blur), clock/uptime/countdown, ticker, social badge, progress bar; duplicate (Ctrl+D), lock, hide, animations, align-to-canvas buttons.
+- **Uploads**: your own images and fonts (`data/uploads`), asset library, safe by design (content sniffing, no SVG, sandboxed serving, CSRF check).
+- Server: layout now carries `custom` elements (validated per type), WebSocket message limit raised to 256 KB, `state.startedAt` for uptime.
+
+## 0.3.0 — interactive mini-games
+- **Boss battle**, **team tug-of-war** and **coin jar** widgets (hidden by default; enable in the editor). See `docs/GAMES.md`.
+- Widget options can now be colours; demo mode produces realistic gift sizes and team commands.
+- Spec card: slightly-too-long names shrink to fit; only very long names scroll.
+- README with demo GIF and editor screenshot.
+
+## 0.2.1
+- Spec card: long hardware names scroll (marquee) and the card stays until the full text has been shown; option in the editor. CPU names like `12th Gen Intel(R) Core(TM) i9-12900K` are cleaned to `i9-12900K`.
+- Panel reports when the game source cannot be read or a required OBS scene is missing; step-by-step guide `docs/AUTO-SCENE.md`.
+
+## 0.2.0 — visual editor
+- `/editor`: drag/resize/snap, 3 canvas sizes, themes (5 built-in), per-widget options, undo/redo, presets (save/load/export/import), live updates in OBS, preview on your own game screenshot.
+- Every widget available as a standalone Browser Source (`/overlay?w=<id>`).
+- Layout engine in the overlay (anchors, scale, opacity, layers), theme variables, Top gifter / Top liker now separate widgets.
+- Strict server-side validation of layouts and imported presets; static asset route without path traversal.
+- `X-Frame-Options` is now `SAMEORIGIN` (the editor embeds the overlay).
+
+## 0.1.0 — foundation
+- Modular code base (`src/`), per-game **profiles** (`profiles/*.json`), `.env` configuration, setup wizard.
+- Hardware names detected automatically (no personal data in the repo).
+- Local-only server by default, Host/Origin checks, optional token-protected LAN mode.
+- Demo mode (`npm run demo`) and automated tests (`npm test`, CI on GitHub Actions).
+- Features inherited from the first private version: gift/like/follow/join alerts with profile photos, auto-leveling gift goal, top gifter/liker, giveaway, polling, chat commands, synthesized alert sounds, one-click HUD calibration with automatic scene switching, HUD crop studio for portrait layouts.

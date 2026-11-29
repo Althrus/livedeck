@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>LiveDeck Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1a20;--sf:#252128;--ln:#322d38;--tx:#f1f2f4;--mu:#aeabb4;--in:#17141b;--rd:#d21f3c;--bl:#4da3ff;box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:400 14px/1.45 "Poppins",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+button,select,input{font:inherit;color:var(--tx)}
+button{background:var(--in);border:1px solid var(--ln);border-radius:10px;padding:7px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--mu)}button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--rd);border-color:var(--rd)}
+button.on{border-color:var(--bl);color:var(--bl)}
+input[type=text],input[type=number],select{background:var(--in);border:1px solid var(--ln);border-radius:8px;padding:6px 9px;width:100%}
+input[type=range]{width:100%;accent-color:var(--rd)}
+input[type=color]{width:38px;height:30px;padding:0;border:1px solid var(--ln);border-radius:8px;background:var(--in);cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--rd)}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--ln);background:var(--sf);flex-wrap:wrap}
+header h1{font:800 18px "Outfit",sans-serif;margin-right:6px}header h1 span{color:var(--rd)}
+header select{width:auto}header .sp{flex:1}
+#status{font-size:12px;color:var(--mu);min-width:110px;text-align:right}
+main{display:grid;grid-template-columns:250px 1fr 330px;min-height:0}
+aside{background:var(--sf);overflow:auto;padding:12px;min-height:0}
+#left{border-right:1px solid var(--ln)}#right{border-left:1px solid var(--ln)}
+h2{font:700 12px "Outfit",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin:14px 0 8px}
+h2:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid transparent;border-radius:10px;cursor:pointer}
+.row:hover{background:var(--in)}.row.sel{border-color:var(--bl);background:var(--in)}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .ib{padding:2px 6px;border-radius:6px;font-size:13px;line-height:1.2;background:transparent;border-color:transparent;opacity:.55}
+.row .ib.act{opacity:1;color:var(--bl)}
+.row.hidden .nm{opacity:.45;text-decoration:line-through}
+#stageWrap{position:relative;overflow:hidden;display:grid;place-items:center;background:#111;min-width:0}
+#canvasBox{position:relative;box-shadow:0 0 0 1px var(--ln),0 12px 40px rgba(0,0,0,.5)}
+#canvasBox.bg-check{background:conic-gradient(#2b2b2b 25%,#383838 0 50%,#2b2b2b 0 75%,#383838 0) 0 0/24px 24px}
+#canvasBox.bg-dark{background:#1b1f1b}#canvasBox.bg-light{background:#d9dde0}
+#canvasBox.bg-img{background-size:cover;background-position:center}
+#frame{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:transparent}
+.f{display:grid;grid-template-columns:1fr 110px;gap:4px 10px;align-items:center;margin-bottom:8px}
+.f>label{color:var(--mu);font-size:13px}.f.w{grid-template-columns:1fr}
+.f.rg{grid-template-columns:1fr 54px}.f.rg input[type=range]{grid-column:1/3}
+.f input[type=checkbox]{justify-self:end}
+.seg{display:flex;gap:4px}.seg button{flex:1;padding:5px 0}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.themes button{padding:9px 6px;font-size:13px;text-align:left;display:flex;gap:7px;align-items:center}
+.sw{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.3)}
+.colors{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin-bottom:8px}
+.colors label{color:var(--mu);font-size:13px}
+.url{display:flex;gap:6px}.url input{font-size:12px}
+.hint{font-size:12px;color:var(--mu);margin:4px 0 8px}
+.pre{display:flex;gap:6px;align-items:center;margin-bottom:6px}.pre span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pre button{padding:3px 9px;font-size:12px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);background:var(--sf);border:1px solid var(--rd);border-radius:12px;padding:10px 16px;opacity:0;pointer-events:none;transition:.3s;z-index:9;max-width:80vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+textarea{background:var(--in);border:1px solid var(--ln);border-radius:8px;padding:6px 9px;width:100%;font:inherit;color:var(--tx);resize:vertical;min-height:70px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.menu[hidden]{display:none}
+.menu button{text-align:left;display:flex;gap:8px;align-items:center;padding:8px 10px;font-size:13px}
+.menu button b{width:20px;text-align:center;color:var(--rd);font-weight:800}
+.row .ty{width:18px;text-align:center;color:var(--rd);font-weight:800;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.chips button{padding:2px 7px;font-size:11px;border-radius:999px;color:var(--mu)}
+.imgc{display:grid;gap:6px;margin-bottom:8px}.imgc .r{display:flex;gap:6px}.imgc .r button{padding:5px 9px;font-size:12px;white-space:nowrap}
+.imgc .pv{height:70px;border:1px dashed var(--ln);border-radius:8px;background:conic-gradient(#2b2b2b 25%,#383838 0 50%,#2b2b2b 0 75%,#383838 0) 0 0/16px 16px center;display:grid;place-items:center;overflow:hidden}
+.imgc .pv img{max-width:100%;max-height:100%}
+.alignb{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}.alignb button{padding:5px 0;font-size:12px}
+dialog{background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:16px;padding:16px;width:min(760px,92vw);max-height:84vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dh{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#assetGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.asset{border:1px solid var(--ln);border-radius:12px;padding:6px;background:var(--in);display:grid;gap:4px;cursor:pointer}
+.asset:hover{border-color:var(--bl)}
+.asset .th{height:90px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:conic-gradient(#2b2b2b 25%,#383838 0 50%,#2b2b2b 0 75%,#383838 0) 0 0/16px 16px}
+.asset .th img{max-width:100%;max-height:100%}.asset .th span{font:800 26px system-ui;color:var(--mu)}
+.asset .nm{font-size:11px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asset .ac{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mu)}.asset .ac button{padding:1px 8px;font-size:11px}
+@media(max-width:1000px){main{grid-template-columns:200px 1fr 280px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Editor Overlay<span>.</span></h1>
+  <select id="canvasSel" title="Ukuran kanvas"></select>
+  <button id="bGrid" title="Tampilkan grid">Grid</button>
+  <button id="bSnap" class="on" title="Tempel ke tepi/tengah (tahan Alt = nonaktif sementara)">Snap</button>
+  <select id="bgSel" title="Latar pratinjau"><option value="check">Latar: kotak-kotak</option><option value="dark">Latar: gelap</option><option value="light">Latar: terang</option><option value="img">Latar: screenshot game…</option></select>
+  <input type="file" id="bgFile" accept="image/*" hidden>
+  <button id="bUndo" title="Ctrl+Z" disabled>↶ Undo</button><button id="bRedo" title="Ctrl+Y" disabled>↷ Redo</button>
+  <span class="sp"></span>
+  <span id="status">Memuat…</span>
+  <a href="/panel" style="color:var(--mu);font-size:13px">Panel</a>
+</header>
+<main>
+  <aside id="left">
+    <h2>Widget</h2><div id="list"></div>
+    <h2>Elemen kustom <button id="bAdd" class="pri" style="float:right;padding:3px 10px;font-size:12px;margin-top:-4px">+ Tambah</button></h2>
+    <div id="addMenu" class="menu" hidden></div>
+    <div id="clist"></div>
+    <button id="bAssets" style="width:100%;margin-top:8px">Aset: gambar &amp; font…</button>
+    <h2>Tema &amp; Layout</h2><button id="bTheme" style="width:100%">Pengaturan tema…</button>
+    <h2>Preset</h2>
+    <div class="pre"><input type="text" id="preName" placeholder="Nama preset" maxlength="40"><button id="bPreSave" class="pri">Simpan</button></div>
+    <div id="preList"></div>
+    <div class="pre" style="margin-top:8px"><button id="bExport" style="flex:1">Ekspor</button><button id="bImport" style="flex:1">Impor</button></div>
+    <input type="file" id="impFile" accept="application/json,.json" hidden>
+    <div class="hint">Preset menyimpan tema dan posisi widget untuk kanvas aktif.</div>
+    <button id="bReset" style="width:100%;margin-top:6px">Reset layout kanvas ini</button>
+  </aside>
+  <div id="stageWrap"><div id="canvasBox" class="bg-check"><iframe id="frame" title="Pratinjau overlay"></iframe></div></div>
+  <aside id="right"></aside>
+</main>
+<dialog id="assetsDlg">
+  <div class="dh"><b>Aset (gambar, GIF, font)</b><span style="flex:1"></span><button id="aUp" class="pri">Unggah file…</button><button id="aClose">Tutup</button></div>
+  <input type="file" id="aFile" accept="image/png,image/jpeg,image/gif,image/webp,.woff2,.woff,.ttf,.otf" multiple hidden>
+  <div class="hint">PNG, JPG, GIF, WebP (maks. 8 MB) dan font WOFF2/WOFF/TTF/OTF (maks. 3 MB). SVG tidak didukung demi keamanan. File tersimpan di folder <code>data/uploads</code> di PC-mu.</div>
+  <div id="assetGrid"></div>
+</dialog>
+<div id="toast"></div>
+<script src="/assets/elements.js"></script>
+<script src="/assets/editor.js"></script>
+</body>
+</html>
