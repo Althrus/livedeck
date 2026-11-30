@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — gift & chat feeds
+- New widgets **Feed gift** (recent gifts) and **Feed chat** (viewer chat on screen). Hidden by default; enable them in the editor. Each is also its own Browser Source (`/overlay?w=giftfeed`, `/overlay?w=chatfeed`).
+- Chat feed skips `!commands` and poll votes, strips control characters, caps messages at 120 characters, and can hide messages that contain links. Messages are always rendered as text.
+- The server keeps the last 30 items so a refreshed OBS source fills up immediately; the feeds are cleared when a new live room starts.
+- Tests: `test/feed.test.js`.
+
+## Unreleased — security hardening
+- Server: malformed request URLs (e.g. `GET //`), malformed cookies and bad `%`-encoding in `/uploads/` now get `400`/`403` instead of throwing; the whole HTTP handler and the WebSocket `verifyClient` are wrapped as a safety net.
+- Server: requests carrying proxy headers (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`, `CF-Connecting-IP`) are no longer trusted as loopback, so a tunnel on the same PC cannot bypass the token.
+- LAN mode: the full token URL is printed to the screen only and is no longer written to `data/log.txt` (the log is meant to be attached to bug reports). `data/token.txt` is created with mode `0600`.
+- Tests: regression tests for the cases above in `test/security.test.js`.
+
 ## 0.4.0 — custom elements
 - Editor: **+ Tambah** custom elements — text (live variables, rotating lines, outline, backgrounds), image/GIF, shape (gradient, glass blur), clock/uptime/countdown, ticker, social badge, progress bar; duplicate (Ctrl+D), lock, hide, animations, align-to-canvas buttons.
 - **Uploads**: your own images and fonts (`data/uploads`), asset library, safe by design (content sniffing, no SVG, sandboxed serving, CSRF check).

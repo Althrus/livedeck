@@ -52,10 +52,15 @@ function createApp(opts = {}) {
   const TOKEN = allowLan ? (() => {
     const f = path.join(dataDir, "token.txt");
     try { return fs.readFileSync(f, "utf8").trim(); } catch (e) {}
-    const t = crypto.randomBytes(16).toString("hex"); try { fs.writeFileSync(f, t); } catch (e) {} return t;
+    const t = crypto.randomBytes(16).toString("hex"); try { fs.writeFileSync(f, t, { mode: 0o600 }); } catch (e) {} return t;
   })() : null;
   const tokenOk = t => { if (!TOKEN || typeof t !== "string") return false; const a = Buffer.from(t), b = Buffer.from(TOKEN); return a.length === b.length && crypto.timingSafeEqual(a, b); };
-  const cookieOf = (req, k) => { const m = (req.headers.cookie || "").split(/;\s*/).find(c => c.startsWith(k + "=")); return m ? decodeURIComponent(m.slice(k.length + 1)) : ""; };
+  const cookieOf = (req, k) => {
+    const m = (req.headers.cookie || "").split(/;\s*/).find(c => c.startsWith(k + "="));
+    if (!m) return "";
+    try { return decodeURIComponent(m.slice(k.length + 1)); } catch (e) { return ""; }   // cookie cacat (%) tidak boleh menjatuhkan server
+  };
+  const PROXY_HEADERS = ["x-forwarded-for", "x-forwarded-host", "forwarded", "x-real-ip", "cf-connecting-ip"];
   function hostOk(h) {   // tolak Host asing (mencegah DNS rebinding)
     const name = (h || "").replace(/:\d+$/, "").replace(/^\[|\]$/g, "").toLowerCase();
     if (["localhost", "127.0.0.1", "::1"].includes(name)) return true;
@@ -63,7 +68,8 @@ function createApp(opts = {}) {
   }
   function authorized(req, queryToken) {
     if (!hostOk(req.headers.host)) return false;
-    if (isLoop(req.socket.remoteAddress)) return true;
+    const proxied = PROXY_HEADERS.some(h => req.headers[h]);   // tunnel (ngrok, cloudflared) tampak dari 127.0.0.1: jangan dipercaya
+    if (isLoop(req.socket.remoteAddress) && !proxied) return true;
     return allowLan && (tokenOk(queryToken) || tokenOk(cookieOf(req, "ld_token")));
   }
 
@@ -71,8 +77,8 @@ function createApp(opts = {}) {
   const PAGES = { "/overlay": "overlay.html", "/panel": "panel.html", "/recap": "recap.html", "/studio": "studio.html", "/editor": "editor.html" };
   const ASSET_TYPES = { ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
   const pub = path.join(cfg.ROOT, "public");
-  const server = http.createServer((req, res) => {
-    const u = new URL(req.url, "http://localhost");
+  const handle = (req, res) => {
+    let u; try { u = new URL(req.url, "http://localhost"); } catch (e) { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("Bad Request"); }
     if (!authorized(req, u.searchParams.get("token"))) { res.writeHead(403, { "Content-Type": "text/plain" }); return res.end("Forbidden"); }
     const hdr = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "SAMEORIGIN", "Cache-Control": "no-store" };
     if (TOKEN && tokenOk(u.searchParams.get("token"))) hdr["Set-Cookie"] = "ld_token=" + TOKEN + "; Path=/; HttpOnly; SameSite=Strict";
@@ -83,7 +89,8 @@ function createApp(opts = {}) {
     if (u.pathname === "/api/widgets") return json(layoutLib.catalog());
     if (u.pathname === "/api/uploads") return json(uploads.list());
     if (u.pathname.startsWith("/uploads/")) {     // file unggahan: tipe dari isi file; CSP sandbox agar tidak bisa dieksekusi
-      const f = uploads.read(decodeURIComponent(u.pathname.slice(9)));
+      let name; try { name = decodeURIComponent(u.pathname.slice(9)); } catch (e) { res.writeHead(400, hdr); return res.end(); }
+      const f = uploads.read(name);
       if (!f) { res.writeHead(404, hdr); return res.end(); }
       res.writeHead(200, { ...hdr, "Content-Type": f.mime, "Content-Security-Policy": "default-src 'none'; sandbox", "Cache-Control": "public, max-age=300" }); return res.end(f.buf);
     }
@@ -109,11 +116,16 @@ function createApp(opts = {}) {
     const f = PAGES[u.pathname]; if (!f) { res.writeHead(404, hdr); return res.end(); }
     let body; try { body = fs.readFileSync(path.join(pub, f)); } catch (e) { res.writeHead(500, hdr); return res.end(f + " tidak ditemukan"); }
     res.writeHead(200, { ...hdr, "Content-Type": "text/html; charset=utf-8" }); res.end(body);
+  };
+  const server = http.createServer((req, res) => {
+    try { handle(req, res); }
+    catch (e) { console.error("request gagal:", e && e.message); try { if (!res.headersSent) res.writeHead(500); res.end(); } catch (_) {} }
   });
   const wss = new WebSocketServer({
     server, maxPayload: 256 * 1024,
     verifyClient: ({ req, origin }, cb) => {
-      const ok = authorized(req, null) && (!origin || (() => { try { return new URL(origin).host === req.headers.host; } catch (e) { return false; } })());
+      let ok = false;
+      try { ok = authorized(req, null) && (!origin || (() => { try { return new URL(origin).host === req.headers.host; } catch (e) { return false; } })()); } catch (e) {}
       cb(ok, 403, "Forbidden");
     }
   });
@@ -122,8 +134,12 @@ function createApp(opts = {}) {
   const broadcast = () => sendAll({ t: "state", s: state });
   const alert = a => sendAll({ t: "alert", ...a });
   const toast = text => sendAll({ t: "toast", text });
+  // feed gift & chat: buffer kecil di server agar overlay yang baru dimuat (refresh OBS) langsung terisi; isi dari penonton = tidak tepercaya, jadi dipotong
+  const FEED_MAX = 30; let feedSeq = 0; const feed = { gift: [], chat: [] };
+  const pushFeed = (kind, item) => { const it = { id: ++feedSeq, ts: Date.now(), ...item }, l = feed[kind]; l.push(it); if (l.length > FEED_MAX) l.shift(); sendAll({ t: "feed", kind, item: it }); };
+  const clearFeed = () => { feed.gift.length = 0; feed.chat.length = 0; sendAll({ t: "feedInit", gift: [], chat: [] }); };
   const sendLayout = (cid, reason) => sendAll({ t: "layout", layout: layoutStore.get(), cid: cid || null, reason: reason || "save" });
-  wss.on("connection", ws => { ws.on("error", e => dbg("ws error", String(e && e.message))); sendTo(ws, { t: "state", s: state }); sendTo(ws, { t: "layout", layout: layoutStore.get(), cid: null, reason: "init" }); ws.on("message", raw => { try { command(JSON.parse(raw)); } catch (e) { console.error("perintah gagal:", e); } }); });
+  wss.on("connection", ws => { ws.on("error", e => dbg("ws error", String(e && e.message))); sendTo(ws, { t: "state", s: state }); sendTo(ws, { t: "feedInit", gift: feed.gift, chat: feed.chat }); sendTo(ws, { t: "layout", layout: layoutStore.get(), cid: null, reason: "init" }); ws.on("message", raw => { try { command(JSON.parse(raw)); } catch (e) { console.error("perintah gagal:", e); } }); });
 
   const obsHud = createObsHud({ state, S, env, getProfile, sendAll, toast, broadcast, save });
   const games = createGames({ S, state, fx: m => sendAll({ t: "fx", ...m }), alert, broadcast });
@@ -150,6 +166,7 @@ function createApp(opts = {}) {
   }
   function onGift(g) {
     stats.gifts += g.count; state.coins += g.coins;
+    pushFeed("gift", { name: String(g.name || "").slice(0, 40), gift: String(g.gift || "gift").slice(0, 30), count: g.count, coins: g.coins });
     state.goalNow = S.autoLevel ? state.goalNow + g.count : Math.min(state.goalMax, state.goalNow + g.count);
     const e = gifters.get(g.id) || { name: g.name, coins: 0 }; e.coins += g.coins; e.name = g.name; e.avatar = g.avatar || e.avatar || ""; gifters.set(g.id, e);
     state.top = topOf(gifters, "coins", 5);
@@ -272,6 +289,9 @@ function createApp(opts = {}) {
     const raw = String(d.comment ?? d.content ?? d.text ?? "");
     const t = raw.normalize("NFKC").replace(/[\uFE0F\u20E3\u200B-\u200D]/g, "").trim().toLowerCase(), now = Date.now();
     dbg("chat", { raw, t, uid: uidOf(u) });
+    const msg = raw.replace(/[\u0000-\u001f\u007f\u200B\uFEFF\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);   // teks untuk feed (emoji tetap utuh)
+    const isVote = !!(state.poll && state.poll.open && /^(?:no\.?|nomor|vote|pilih|opsi|#)?\s*[1-4][\s.!]*$/.test(t));
+    if (msg && !msg.startsWith("!") && !isVote) pushFeed("chat", { name: nameOf(u).slice(0, 40), text: msg, link: /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|id|co|io|xyz|me|ly|gg|tv)\b)/i.test(msg) });
     if (games.onChat({ id: uidOf(u), name: nameOf(u), avatar: avatarOf(u) }, t)) { broadcast(); return; }   // perintah tim tarik tambang
     const say = (k, title, text) => { if (now - (cool[k] || 0) > (env.COMMAND_COOLDOWN_MS ?? 10000)) { cool[k] = now; alert({ kind: "msg", title, text }); } };
     if (t === "!spek") say("spek", "Spek PC", S.specsText || state.hwText || "—");
@@ -301,7 +321,7 @@ function createApp(opts = {}) {
       lastRoomId = rid; stats.startedAt = Date.now(); state.startedAt = stats.startedAt; stats.gifts = 0;
       seen.clear(); gifters.clear(); likers.clear(); joiners.clear(); followed.clear(); greeted.clear(); roomTotal = 0;
       Object.assign(state, { viewers: 0, total: 0, likes: 0, peak: 0, coins: 0, followers: 0, goalNow: 0, goalMax: S.goalMax, top: [], topLikes: [], raffle: { joiners: 0, last: null } });
-      goalHit = false; lastLikeStep = 0; recap = null; games.reset();
+      goalHit = false; lastLikeStep = 0; recap = null; games.reset(); clearFeed();
     }
     const ri = s?.roomInfo || {}, rc = ri.user_count ?? ri.stats?.user_count ?? ri.stats?.viewer_count;
     if (rc != null) { state.viewers = Number(rc); state.peak = Math.max(state.peak, state.viewers); }
@@ -323,7 +343,9 @@ function createApp(opts = {}) {
     console.log("Overlay : " + base + "/overlay\nPanel   : " + base + "/panel\nRekap   : " + base + "/recap\nStudio  : " + base + "/studio");
     if (allowLan) {
       const ips = Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === "IPv4" && !i.internal).map(i => i.address);
-      console.log("Mode LAN aktif. Panel dari HP/PC lain: " + ips.map(ip => "http://" + ip + ":" + realPort + "/panel?token=" + TOKEN).join("  "));
+      // token hanya ke layar (process.stdout), bukan console.log: logger menyalin console ke data/log.txt yang biasa dilampirkan di laporan bug
+      console.log("Mode LAN aktif. Panel dari HP/PC lain: " + ips.map(ip => "http://" + ip + ":" + realPort + "/panel?token=<token di data/token.txt>").join("  "));
+      process.stdout.write("Tautan lengkap (jangan dibagikan): " + ips.map(ip => "http://" + ip + ":" + realPort + "/panel?token=" + TOKEN).join("  ") + "\n");
     }
     hardware.detectHardware().then(hw => { detected = hw; applyHw(); broadcast(); });
     applyHw(); sysTick(); obsHud.start();

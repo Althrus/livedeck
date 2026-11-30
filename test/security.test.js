@@ -41,3 +41,40 @@ test("mode LAN: perangkat lain wajib token (cookie setelah token benar)", { skip
   assert.equal((await get(t.port, "/panel", {}, "127.0.0.1")).status, 200, "localhost tanpa token");
   await t.close();
 });
+
+// ---- regresi: input cacat tidak boleh menjatuhkan server atau melewati pemeriksaan ----
+const net = require("net");
+const raw = (port, payload, host = "127.0.0.1") => new Promise(res => {
+  const s = net.connect(port, host, () => s.write(payload)); let b = "";
+  s.on("data", d => b += d); s.on("error", () => res("ERR")); s.on("close", () => res(b.split("\r\n")[0] || "(kosong)"));
+  setTimeout(() => s.destroy(), 1000);
+});
+
+test("URL cacat (mis. 'GET //') dijawab 400 dan server tetap hidup", async () => {
+  const t = await boot();
+  assert.match(await raw(t.port, "GET // HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"), /400/);
+  assert.equal((await get(t.port, "/panel")).status, 200, "server masih melayani");
+  await t.close();
+});
+
+test("/uploads/ dengan %-encoding cacat dijawab 400", async () => {
+  const t = await boot();
+  assert.equal((await get(t.port, "/uploads/%E0%A4%A")).status, 400);
+  assert.equal((await get(t.port, "/panel")).status, 200);
+  await t.close();
+});
+
+test("request dengan header proxy/tunnel tidak dianggap loopback tepercaya", async () => {
+  const t = await boot();
+  for (const h of ["X-Forwarded-For", "Forwarded", "X-Real-IP", "CF-Connecting-IP"])
+    assert.equal((await get(t.port, "/panel", { [h]: "203.0.113.9" })).status, 403, h);
+  assert.equal((await get(t.port, "/panel")).status, 200, "tanpa header proxy tetap boleh");
+  await t.close();
+});
+
+test("mode LAN: cookie cacat dijawab 403 tanpa menjatuhkan server", { skip: !lanIp() && "tidak ada antarmuka jaringan non-loopback" }, async () => {
+  const t = await boot({ allowLan: true }), ip = lanIp();
+  assert.equal((await get(t.port, "/panel", { Cookie: "ld_token=%E0%A4%A" }, ip)).status, 403);
+  assert.equal((await get(t.port, "/panel?token=" + t.app.token, {}, ip)).status, 200, "server masih melayani");
+  await t.close();
+});
