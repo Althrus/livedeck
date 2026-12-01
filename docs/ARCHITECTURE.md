@@ -2,8 +2,8 @@
 
 ```
 TikTok LIVE ──(tiktok-live-connector)──▶ src/server.js ──WebSocket──▶ public/overlay.html  (OBS Browser Source)
-                                              │  ▲                └─▶ public/panel.html    (control panel)
-OBS ◀──(obs-websocket-js)── src/obs-hud.js ───┘  └─ commands {cmd:…} from the panel
+                                              │  ▲                └─▶ public/app.html      (satu aplikasi: kontrol, editor, studio, rekap)
+OBS ◀──(obs-websocket-js)── src/obs-hud.js ───┘  └─ commands {cmd:…} from the app
         screenshot → HUD detection → scene switch
 ```
 

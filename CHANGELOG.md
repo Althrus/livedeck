@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — one app
+- Panel, Studio, Recap and the overlay editor are now a single app at `/` (tabs: *Kontrol live*, *Overlay*, *Studio HUD*, *Rekap*) with a status bar that is always visible (TikTok / OBS / server, viewers, coins, gift goal, CPU/GPU/RAM) and a notice when the server connection drops. On narrow screens (phone over LAN) the navigation moves to a bottom bar.
+- The *Overlay* tab embeds the editor and shows the OBS Browser Source URL with a copy button. `/overlay` stays a separate, transparent page because OBS needs exactly that.
+- `/panel`, `/studio` and `/recap` still work and open the matching tab; `public/panel.html`, `studio.html` and `recap.html` are gone.
+- Studio: the exported OBS scene collection now uses the real server port in the Browser Source URL (it was hard-coded to 8080).
+- Recap reloads by itself when a new recap is created.
+- LAN link printed at startup is now `/?token=…`.
+- Tests: `test/app.test.js`.
+
 ## Unreleased — gift & chat feeds
 - New widgets **Feed gift** (recent gifts) and **Feed chat** (viewer chat on screen). Hidden by default; enable them in the editor. Each is also its own Browser Source (`/overlay?w=giftfeed`, `/overlay?w=chatfeed`).
 - Chat feed skips `!commands` and poll votes, strips control characters, caps messages at 120 characters, and can hide messages that contain links. Messages are always rendered as text.

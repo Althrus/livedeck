@@ -30,6 +30,10 @@ Each widget also has its own options (title text, number of rows in the leaderbo
 
 Click **+ Tambah** to add text, images/GIFs, shapes (with glass blur), clocks and countdowns, scrolling tickers, social-handle badges and progress bars — as many as you want. Text understands live variables such as `{viewers}` and `{goal}`. You can upload your own **images and fonts**. Details: [ELEMENTS.md](ELEMENTS.md).
 
+## Gift and chat feeds
+
+*Feed gift* (latest gifts, with coin amounts) and *Feed chat* (viewer messages) are hidden by default. Turn them on with 👁 in the list, then set the number of rows and an optional fade-out time. Chat messages that start with `!` (commands) and poll votes are not shown; *Sembunyikan chat berisi tautan* hides messages that contain links. Chat comes straight from viewers, so keep an eye on it or leave the widget off during sensitive moments.
+
 ## Theme
 
 Click **Pengaturan tema** (or click an empty spot on the canvas). Pick a ready-made theme (Dark, Light, Neon, Sunset, Mono) and fine-tune colours, corner radius, card opacity, global scale, font and the dark gradient at the top. *Aksen → "ikut profil game"* uses the accent colour of your game profile.

@@ -90,6 +90,19 @@ html,body{width:100%;height:100%;background:transparent;overflow:hidden;font-fam
 #msgc.show{opacity:1;transform:none}
 #msgc .label{font-size:15px;color:var(--red)}
 #msgc p{font:500 22px/1.3 var(--f-body);margin-top:4px}
+#giftfeed,#chatfeed{width:300px;padding:12px 16px}
+#giftfeed .label{font-size:15px;color:var(--red);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.fr{display:flex;align-items:baseline;gap:8px;padding:6px 0;font:600 18px/1.25 var(--f-body);overflow-wrap:anywhere}
+.fr+.fr{border-top:1px solid var(--line)}
+.fr .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr .g{color:var(--muted);font-weight:500;flex:none}
+.fr b{font:800 18px/1 var(--f-head);flex:none}
+#chatfeed .fr{display:block}
+#chatfeed .fr .n{display:inline;color:var(--red);font-weight:700;margin-right:6px}
+#chatfeed .fr .t{font-weight:500}
+.fr.in{animation:feedIn .35s ease-out}
+@keyframes feedIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fr.in{animation:none}}
 
 #poll{width:300px;padding:14px 16px}
 #poll .q{font:800 24px/1.15 var(--f-head);margin:4px 0 10px}
@@ -167,6 +180,8 @@ html,body{width:100%;height:100%;background:transparent;overflow:hidden;font-fam
   <div class="w" id="w-topl"><div id="topl" class="card hid"><div class="label" id="lTitle">Top liker</div><div id="tLk"></div></div></div>
   <div class="w" id="w-poll"><div id="poll" class="card hid"><div class="label" id="pLabel"></div><div class="q" id="pQ"></div><div id="pO"></div><div class="f" id="pF"></div></div></div>
   <div class="w" id="w-msg"><div id="msgc" class="card"><div class="label" id="mT"></div><p id="mP"></p></div></div>
+  <div class="w" id="w-giftfeed"><div id="giftfeed" class="card hid"><div class="label" id="gfTitle">Gift terbaru</div><div id="gfL"></div></div></div>
+  <div class="w" id="w-chatfeed"><div id="chatfeed" class="card hid"><div id="cfL"></div></div></div>
   <div class="w" id="w-conn"><div id="conn" class="card"><i></i><b id="connT"></b></div></div>
   <div class="w" id="w-boss"><div id="boss" class="card">
     <div class="bTop"><span class="label" id="bLv"></span><span class="num" id="bHp"></span></div>
@@ -186,7 +201,7 @@ html,body{width:100%;height:100%;background:transparent;overflow:hidden;font-fam
 <script>
 const $=id=>document.getElementById(id), fmt=n=>(+n||0).toLocaleString("id-ID");
 const QS=new URLSearchParams(location.search), EDIT=QS.has("edit"), ALONE=QS.get("w"), MUTE=QS.has("mute");
-const WIDS=["live","viewers","spec","goal","tops","topl","poll","msg","alert","conn","boss","war","jar"];
+const WIDS=["live","viewers","spec","goal","tops","topl","poll","msg","alert","conn","boss","war","jar","giftfeed","chatfeed"];
 const noMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const CFG={ specFadeMs:900 };
 let LAYOUT=null, LAST=null, SYS=null, PROFILE_ACCENT=null, COL=["#d21f3c","#f1f2f4","#aeabb4","#ffffff"];
@@ -245,6 +260,7 @@ function applyOpts(){
   $("totalCell").classList.toggle("hid",!opt("viewers","showTotal",true));
   $("gl").textContent=opt("goal","label","Target Gift"); $("bar").classList.toggle("hid",!opt("goal","showBar",true));
   $("tTitle").textContent=opt("tops","title","Top gifter"); $("lTitle").textContent=opt("topl","title","Top liker");
+  $("gfTitle").textContent=opt("giftfeed","title","Gift terbaru"); renderFeed("gift"); renderFeed("chat");
   if(LAST){ setBoard("tops","tL",LAST.top,"coins",opt("tops","rows",3)); setBoard("topl","tLk",LAST.topLikes,"likes",opt("topl","rows",3)); setHw(LAST.hw); setBoss(LAST.boss); setWar(LAST.war); setJar(LAST.jar); }
 }
 
@@ -312,6 +328,32 @@ function setBoard(box,list,rows,key,n){
     d.append(a,nm,c); return d;
   }));
 }
+
+// ---------- feed gift & feed chat ----------
+const FEED={gift:[],chat:[]}, FEED_KEEP=30;
+function feedAdd(kind,item){ if(!FEED[kind]) return; item._new=true; FEED[kind].push(item); if(FEED[kind].length>FEED_KEEP) FEED[kind].shift(); renderFeed(kind); }
+function feedInit(m){ FEED.gift=(m.gift||[]).slice(-FEED_KEEP); FEED.chat=(m.chat||[]).slice(-FEED_KEEP); renderFeed("gift"); renderFeed("chat"); }
+function renderFeed(kind){
+  const gift=kind==="gift", id=gift?"giftfeed":"chatfeed", box=$(id), list=$(gift?"gfL":"cfL");
+  const rows=opt(id,"rows",gift?4:6), fade=EDIT?0:opt(id,"fadeSec",0)*1000, now=Date.now();
+  let items=FEED[kind].filter(it=>!(fade&&now-it.ts>fade));
+  if(!gift&&opt(id,"hideLinks",true)) items=items.filter(it=>!it.link);
+  items=items.slice(-rows);
+  box.classList.toggle("hid",!items.length);
+  list.replaceChildren(...items.map(it=>{
+    const d=document.createElement("div"); d.className="fr"+(it._new?" in":""); it._new=false;
+    const n=document.createElement("span"); n.className="n"; n.textContent=it.name||"";
+    if(gift){
+      const g=document.createElement("span"); g.className="g"; g.textContent=(it.gift||"gift")+" ×"+(it.count||1);
+      d.append(n,g);
+      if(opt(id,"showCoins",true)&&it.coins){ const c=document.createElement("b"); c.textContent="+"+fmt(it.coins); d.append(c); }
+    } else {
+      const t=document.createElement("span"); t.className="t"; t.textContent=it.text||""; d.append(n,t);
+    }
+    return d;
+  }));
+}
+setInterval(()=>{ if(!EDIT){ if(opt("giftfeed","fadeSec",0)) renderFeed("gift"); if(opt("chatfeed","fadeSec",0)) renderFeed("chat"); } },2000);   // sembunyikan baris yang sudah lewat waktu
 
 // ---------- polling ----------
 function setPoll(p){
@@ -537,6 +579,8 @@ function connectWS(){
     if(m.t==="layout"){ applyLayout(m.layout); return; }
     if(m.t==="fx"){ handleFx(m); return; }
     if(m.t==="alert"){ if(m.kind==="msg") showMsg(m); else enqueue(m); return; }
+    if(m.t==="feed"){ feedAdd(m.kind,m.item); return; }
+    if(m.t==="feedInit"){ feedInit(m); return; }
     if(m.t==="state") renderState(m.s);
   };
   ws.onclose=()=>{WSOK=false;updConn();setTimeout(connectWS,3000)};

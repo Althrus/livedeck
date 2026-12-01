@@ -12,7 +12,7 @@ test("posisi bawaan lengkap dan masuk akal untuk semua kanvas", () => {
     for (const [id, x] of Object.entries(w)) {
       assert.ok(["left", "center", "right"].includes(x.anchor), c + "/" + id);
       assert.ok(x.x >= 0 && x.x <= cv.w && x.y >= 0 && x.y <= cv.h, c + "/" + id + " di dalam kanvas");
-      assert.ok(x.scale > 0); assert.equal(x.visible, !["boss", "war", "jar"].includes(id), id + ": widget mini-game baru tersembunyi sampai dinyalakan");
+      assert.ok(x.scale > 0); assert.equal(x.visible, !["boss", "war", "jar", "giftfeed", "chatfeed"].includes(id), id + ": widget opsional (mini-game, feed gift/chat) tersembunyi sampai dinyalakan");
     }
   }
 });

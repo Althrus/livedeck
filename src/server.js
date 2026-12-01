@@ -74,7 +74,8 @@ function createApp(opts = {}) {
   }
 
   // ---------- HTTP + WebSocket ----------
-  const PAGES = { "/overlay": "overlay.html", "/panel": "panel.html", "/recap": "recap.html", "/studio": "studio.html", "/editor": "editor.html" };
+  // satu aplikasi (Kontrol, Overlay, Studio, Rekap) di "/"; alamat lama tetap hidup dan membuka tab yang sama. /overlay = halaman transparan untuk OBS, /editor = editor yang ditanam di tab Overlay
+  const APP = "app.html", PAGES = { "/": APP, "/app": APP, "/panel": APP, "/studio": APP, "/recap": APP, "/overlay": "overlay.html", "/editor": "editor.html" };
   const ASSET_TYPES = { ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
   const pub = path.join(cfg.ROOT, "public");
   const handle = (req, res) => {
@@ -207,7 +208,7 @@ function createApp(opts = {}) {
         voters.clear(); state.poll = { q: String(m.q || "Polling").slice(0, 60), open: true, options: opts2.map(l => ({ label: l.slice(0, 30), votes: 0 })) }; broadcast(); break; }
       case "pollEnd":
         if (state.poll) { state.poll.open = false; broadcast(); clearTimeout(pollTimer); pollTimer = setTimeout(() => { state.poll = null; broadcast(); }, 12000); } break;
-      case "recap": makeRecap(); alert({ kind: "msg", title: "Rekap", text: "Rekap dibuat. Buka halaman /recap" }); break;
+      case "recap": makeRecap(); alert({ kind: "msg", title: "Rekap", text: "Rekap dibuat. Lihat di tab Rekap." }); break;
       case "saveSettings": {
         const before = profileId();
         Object.assign(S, cfg.sanitizeSettings(m.s || {}, [...profiles.keys()]));
@@ -313,7 +314,7 @@ function createApp(opts = {}) {
       state.poll.options[i].votes++; voters.set(uid, i); broadcast();
     }
   });
-  on(WebcastEvent.STREAM_END, () => { makeRecap(); console.log("Live selesai. Rekap: http://localhost:" + port + "/recap"); });
+  on(WebcastEvent.STREAM_END, () => { makeRecap(); console.log("Live selesai. Rekap: http://localhost:" + port + "/#/recap"); });
   live.on(ControlEvent.CONNECTED, s => {
     state.conn.tiktok = true;
     const rid = String(s?.roomId ?? "");
@@ -340,12 +341,12 @@ function createApp(opts = {}) {
   async function start() {
     await new Promise((res, rej) => { server.once("error", rej); server.listen(port, host, res); });
     const realPort = server.address().port, base = "http://localhost:" + realPort;
-    console.log("Overlay : " + base + "/overlay\nPanel   : " + base + "/panel\nRekap   : " + base + "/recap\nStudio  : " + base + "/studio");
+    console.log("LiveDeck : " + base + "/   (Kontrol, Overlay, Studio HUD, Rekap)\nOBS     : " + base + "/overlay   (tambahkan sebagai Browser Source)");
     if (allowLan) {
       const ips = Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === "IPv4" && !i.internal).map(i => i.address);
       // token hanya ke layar (process.stdout), bukan console.log: logger menyalin console ke data/log.txt yang biasa dilampirkan di laporan bug
-      console.log("Mode LAN aktif. Panel dari HP/PC lain: " + ips.map(ip => "http://" + ip + ":" + realPort + "/panel?token=<token di data/token.txt>").join("  "));
-      process.stdout.write("Tautan lengkap (jangan dibagikan): " + ips.map(ip => "http://" + ip + ":" + realPort + "/panel?token=" + TOKEN).join("  ") + "\n");
+      console.log("Mode LAN aktif. Panel dari HP/PC lain: " + ips.map(ip => "http://" + ip + ":" + realPort + "/?token=<token di data/token.txt>").join("  "));
+      process.stdout.write("Tautan lengkap (jangan dibagikan): " + ips.map(ip => "http://" + ip + ":" + realPort + "/?token=" + TOKEN).join("  ") + "\n");
     }
     hardware.detectHardware().then(hw => { detected = hw; applyHw(); broadcast(); });
     applyHw(); sysTick(); obsHud.start();

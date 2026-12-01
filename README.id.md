@@ -18,7 +18,8 @@
 - **Editor overlay visual** (`/editor`): seret dan ubah ukuran widget dengan snap, tiga ukuran kanvas (9:16, 16:9, 1:1), tema, opsi tiap widget, undo/redo, preset yang bisa dibagikan, dan setiap widget bisa dipakai sebagai Browser Source OBS sendiri. Perubahan langsung terlihat di OBS.
 - **Kartu spek PC** terdeteksi otomatis (CPU/GPU/RAM) beserta beban live, tanpa konfigurasi.
 - **Profil game:** satu file JSON kecil per game; deteksi HUD memindah scene OBS antara *match* dan *lobby* secara otomatis, dengan **kalibrasi satu klik** (tanpa mengetik koordinat).
-- **Studio HUD** (`/studio`): membuat scene collection OBS dengan crop gameplay 9:16 di tengah dan HUD yang dipotong lalu diletakkan di atas area chat.
+- **Satu aplikasi untuk semuanya** (`/`): kontrol live, editor overlay visual, Studio HUD, dan kartu rekap dalam satu jendela dengan bar status (koneksi, penonton, koin, target gift). Bisa dipakai dari HP lewat LAN.
+- **Studio HUD** (tab *Studio HUD*): membuat scene collection OBS dengan crop gameplay 9:16 di tengah dan HUD yang dipotong lalu diletakkan di atas area chat.
 - Suara alert (disintesis, tanpa file audio), penanda koneksi, panel kontrol yang bisa dibuka dari HP (opsional).
 - **Mode demo** — coba semuanya tanpa live.
 - Privat secara bawaan: server hanya lokal, tanpa cloud, tanpa telemetri.
@@ -31,7 +32,7 @@
 
 Linux/macOS: `npm install && npm run demo` / `npm start`.
 
-Lanjut ikuti [docs/OBS-SETUP.md](docs/OBS-SETUP.md): tambahkan `http://localhost:8080/overlay` sebagai **Browser Source** (1080x1920) dan buka panel di `http://localhost:8080/panel`.
+Lanjut ikuti [docs/OBS-SETUP.md](docs/OBS-SETUP.md): tambahkan `http://localhost:8080/overlay` sebagai **Browser Source** (1080x1920) dan buka LiveDeck di `http://localhost:8080/`.
 
 ## Pengaturan
 

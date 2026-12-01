@@ -12,13 +12,15 @@
 
 - **Interactive mini-games**: a **boss battle** where gifts and likes are damage, a **team tug-of-war** viewers join from chat, and a **coin jar** with real stacking physics — all optional widgets ([docs/GAMES.md](docs/GAMES.md)).
 - **Alerts with name + profile photo**: gifts (big gifts get a special effect), new followers, new viewers, likes (per viewer and global milestones), giveaway winners.
+- **Gift and chat feeds** as optional widgets: recent gifts and viewer chat on screen (links and commands filtered).
 - **Auto-leveling gift goal** (10 → 20 → 30 …), top gifter and top liker boards, polls voted via chat (`1`–`4`), giveaway from `!join` or from gifters.
 - **Chat commands**: `!spek`, `!join`/`!tim`, `!top`, `!liker`, `!target`.
 - **Custom elements**: add text (with live variables like `{viewers}`), images/GIFs, shapes with glass blur, clocks & countdowns, scrolling tickers, social badges and progress bars — plus your own **uploaded images and fonts** ([docs/ELEMENTS.md](docs/ELEMENTS.md)).
 - **Visual overlay editor** (`/editor`): drag & resize widgets with snapping, three canvas sizes (9:16, 16:9, 1:1), themes, per-widget options, undo/redo, shareable presets, and every widget usable as its own OBS Browser Source. Changes appear live in OBS.
 - **Hardware card** detected automatically (CPU/GPU/RAM) with live load — no configuration.
 - **Game profiles**: one small JSON per game; HUD detection switches OBS between your *match* and *lobby* scenes automatically, with **one-click calibration** (no coordinates to type).
-- **HUD Crop Studio** (`/studio`): generates an OBS scene collection with a centered 9:16 gameplay crop and the HUD cut out and placed above the chat area.
+- **One app for everything** (`/`): live control, the visual overlay editor, HUD Crop Studio and the recap card in a single window with a status bar (connections, viewers, coins, gift goal). Works on a phone over LAN too.
+- **HUD Crop Studio** (the *Studio HUD* tab): generates an OBS scene collection with a centered 9:16 gameplay crop and the HUD cut out and placed above the chat area.
 - Alert sounds (synthesized, no audio files), connection indicator, control panel usable from your phone (opt-in).
 - **Demo mode** — try everything without going live.
 - Private by default: local-only server, no cloud, no telemetry.
@@ -31,15 +33,14 @@
 
 Linux/macOS: `npm install && npm run demo` / `npm start`.
 
-Then follow [docs/OBS-SETUP.md](docs/OBS-SETUP.md): add `http://localhost:8080/overlay` as a **Browser Source** (1080x1920) and open the panel at `http://localhost:8080/panel`.
+Then follow [docs/OBS-SETUP.md](docs/OBS-SETUP.md): add `http://localhost:8080/overlay` as a **Browser Source** (1080x1920) and open LiveDeck at `http://localhost:8080/`.
 
 | URL | What |
 |---|---|
-| `/overlay` | The overlay (OBS Browser Source) |
-| `/panel` | Control panel: tests, settings, giveaway, poll, HUD calibration |
-| `/editor` | Visual overlay editor (positions, sizes, themes, presets) |
-| `/studio` | HUD Crop Studio / OBS scene collection export |
-| `/recap` | Recap card (PNG download) |
+| `/` | **LiveDeck app**: tabs *Kontrol live* (tests, settings, giveaway, poll, HUD calibration), *Overlay* (visual editor + OBS URL), *Studio HUD* (OBS scene collection export) and *Rekap* (recap card, PNG download) |
+| `/overlay` | The overlay itself: the only page OBS needs (Browser Source) |
+
+The old addresses `/panel`, `/studio` and `/recap` still work and open the matching tab. `/editor` is the editor embedded in the *Overlay* tab.
 
 ## Configuration
 

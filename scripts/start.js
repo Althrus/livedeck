@@ -16,7 +16,7 @@ const argv = process.argv.slice(2);
     console.log("Membuka OBS..."); spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: "ignore" }).unref();
   }
   if (!argv.includes("--no-open") && !process.env.NO_BROWSER) {
-    const url = "http://localhost:" + (process.env.PORT || 8080) + "/panel";
+    const url = "http://localhost:" + (process.env.PORT || 8080) + "/";
     setTimeout(() => {
       const cmd = process.platform === "win32" ? ["cmd", ["/c", "start", "", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
       try { spawn(cmd[0], cmd[1], { detached: true, stdio: "ignore" }).on("error", () => {}).unref(); } catch (e) {}

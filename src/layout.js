@@ -34,7 +34,16 @@ const WIDGETS = {
   war: { label: "Tarik tambang tim", z: 6, opts: [
     { key: "colorA", type: "color", label: "Warna tim pertama", def: "#ff4d5e" }, { key: "colorB", type: "color", label: "Warna tim kedua", def: "#4da3ff" },
     { key: "showHint", type: "bool", label: "Tampilkan petunjuk perintah chat", def: true }, { key: "showWins", type: "bool", label: "Tampilkan jumlah kemenangan", def: true }] },
-  jar: { label: "Toples koin", z: 6, opts: [{ key: "showTotal", type: "bool", label: "Tampilkan total koin", def: true }, { key: "maxCoins", type: "number", label: "Maks. koin terlihat", min: 40, max: 200, def: 120 }] }
+  jar: { label: "Toples koin", z: 6, opts: [{ key: "showTotal", type: "bool", label: "Tampilkan total koin", def: true }, { key: "maxCoins", type: "number", label: "Maks. koin terlihat", min: 40, max: 200, def: 120 }] },
+  giftfeed: { label: "Feed gift", z: 5, opts: [
+    { key: "title", type: "text", label: "Judul", def: "Gift terbaru", max: 24 },
+    { key: "rows", type: "number", label: "Jumlah baris", min: 1, max: 8, def: 4 },
+    { key: "showCoins", type: "bool", label: "Tampilkan jumlah koin", def: true },
+    { key: "fadeSec", type: "number", label: "Hilang setelah (detik, 0 = tetap)", min: 0, max: 120, def: 0 }] },
+  chatfeed: { label: "Feed chat", z: 5, opts: [
+    { key: "rows", type: "number", label: "Jumlah baris", min: 2, max: 10, def: 6 },
+    { key: "hideLinks", type: "bool", label: "Sembunyikan chat berisi tautan", def: true },
+    { key: "fadeSec", type: "number", label: "Hilang setelah (detik, 0 = tetap)", min: 0, max: 120, def: 0 }] }
 };
 const WIDGET_IDS = Object.keys(WIDGETS);
 
@@ -45,19 +54,22 @@ const DEFAULT_POS = {
     live: P(1040, 240, "right"), viewers: P(540, 340, "center"), spec: P(1040, 340, "right"), goal: P(1040, 500, "right"),
     tops: P(1040, 640, "right"), topl: P(1040, 775, "right"), poll: P(40, 500, "left"), msg: P(40, 340, "left"),
     alert: P(540, 1250, "center"), conn: P(40, 240, "left"),
-    boss: P(40, 900, "left", 1, false), war: P(540, 1010, "center", 1, false), jar: P(1040, 940, "right", 1, false)
+    boss: P(40, 900, "left", 1, false), war: P(540, 1010, "center", 1, false), jar: P(1040, 940, "right", 1, false),
+    giftfeed: P(1040, 1380, "right", 1, false), chatfeed: P(40, 1380, "left", 1, false)
   },
   landscape: {
     live: P(40, 40, "left", 1.3), viewers: P(40, 110, "left", 1.3), goal: P(40, 215, "left", 1.3), poll: P(40, 335, "left", 1.3), msg: P(40, 640, "left", 1.3),
     spec: P(1880, 40, "right", 1.3), tops: P(1880, 200, "right", 1.3), topl: P(1880, 370, "right", 1.3),
     alert: P(960, 880, "center", 1.1), conn: P(40, 1010, "left", 1.3),
-    boss: P(40, 760, "left", 1.2, false), war: P(960, 40, "center", 1.3, false), jar: P(1880, 520, "right", 1.1, false)
+    boss: P(40, 760, "left", 1.2, false), war: P(960, 40, "center", 1.3, false), jar: P(1880, 520, "right", 1.1, false),
+    giftfeed: P(1880, 700, "right", 1.2, false), chatfeed: P(40, 820, "left", 1.2, false)
   },
   square: {
     live: P(40, 40, "left"), viewers: P(540, 40, "center"), spec: P(1040, 40, "right"), goal: P(1040, 190, "right"),
     tops: P(1040, 290, "right"), topl: P(1040, 420, "right"), poll: P(40, 190, "left"), msg: P(40, 450, "left"),
     alert: P(540, 900, "center", 0.9), conn: P(40, 110, "left"),
-    boss: P(40, 640, "left", 1, false), war: P(540, 720, "center", 1, false), jar: P(1040, 560, "right", 0.9, false)
+    boss: P(40, 640, "left", 1, false), war: P(540, 720, "center", 1, false), jar: P(1040, 560, "right", 0.9, false),
+    giftfeed: P(1040, 700, "right", 0.9, false), chatfeed: P(40, 760, "left", 0.9, false)
   }
 };
 

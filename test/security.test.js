@@ -44,10 +44,16 @@ test("mode LAN: perangkat lain wajib token (cookie setelah token benar)", { skip
 
 // ---- regresi: input cacat tidak boleh menjatuhkan server atau melewati pemeriksaan ----
 const net = require("net");
-const raw = (port, payload, host = "127.0.0.1") => new Promise(res => {
-  const s = net.connect(port, host, () => s.write(payload)); let b = "";
-  s.on("data", d => b += d); s.on("error", () => res("ERR")); s.on("close", () => res(b.split("\r\n")[0] || "(kosong)"));
-  setTimeout(() => s.destroy(), 1000);
+// Mengirim byte mentah dan mengembalikan baris pertama balasan. Selesai begitu baris pertama tiba (tidak menunggu soket
+// ditutup) dan sabar menunggu hingga 8 detik, karena di mesin yang lambat/sibuk (mis. Windows saat banyak tes jalan paralel)
+// koneksi pertama ke server baru bisa memakan waktu lebih dari satu detik.
+const raw = (port, payload, host = "127.0.0.1", ms = 8000) => new Promise(res => {
+  const s = net.connect(port, host, () => s.write(payload)); let b = "", done = false, tm;
+  const first = () => b.split("\r\n")[0] || "(kosong)";
+  const fin = v => { if (done) return; done = true; clearTimeout(tm); s.destroy(); res(v); };
+  s.on("data", d => { b += d; if (b.includes("\r\n")) fin(first()); });
+  s.on("error", () => fin("ERR")); s.on("close", () => fin(first()));
+  tm = setTimeout(() => fin(first()), ms);
 });
 
 test("URL cacat (mis. 'GET //') dijawab 400 dan server tetap hidup", async () => {

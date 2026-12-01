@@ -53,6 +53,10 @@
   };
   function showSamples() {
     renderState(SAMPLE);
+    feedInit({
+      gift: [{ name: "Joko", gift: "Rose", count: 1, coins: 1, ts: Date.now() }, { name: "Budi", gift: "TikTok", count: 2, coins: 2, ts: Date.now() }, { name: "Sari Dewi", gift: "Galaxy", count: 1, coins: 1000, ts: Date.now() }, { name: "Dedi Pratama", gift: "Lion", count: 1, coins: 29999, ts: Date.now() }],
+      chat: [{ name: "rina", text: "halo kak, semangat mainnya!", ts: Date.now() }, { name: "joko99", text: "gas terus 🔥", ts: Date.now() }, { name: "mira", text: "map apa selanjutnya?", ts: Date.now() }, { name: "anto", text: "pertama kali nonton, seru banget", ts: Date.now() }]
+    });
     showMsg({ title: "Spek PC", text: "Ryzen 7 5800X · RTX 4070 SUPER · 32 GB" });
     showAlert({ kind: "gift", name: "Sari Dewi", avatar: avatar("#4a90e2", "#7b4ae2"), gift: "Rose", count: 3, coins: 3 });
     document.getElementById("alert").classList.add("show");
