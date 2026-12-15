@@ -14,7 +14,7 @@ Cost: one small screenshot per second. Choose the **Generic** profile to turn de
 
 ## Setup
 
-1. **OBS WebSocket**: *Tools → WebSocket Server Settings* → enable, port 4455, set a password; put it in `.env` (`OBS_PASSWORD`). The panel's **OBS** chip must be lit.
+1. **OBS WebSocket**: *Tools → WebSocket Server Settings* → enable, port 4455, set a password; enter it in *Kontrol live → Koneksi*. The panel's **OBS** chip must be lit.
 2. **Game source name** must match the profile (`THE FINALS` for the bundled profile) exactly — or set `OBS_GAME_SOURCE` in `.env`.
 3. **Two scenes** named as in the profile (`Portrait HUD`, `Lobby`). The game source must exist in **both**. Fastest way: HUD Crop Studio (`/studio`) → download the scene collection → import in OBS.
 4. Pick the profile in **Panel → Settings → Game profile**.

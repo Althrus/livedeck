@@ -204,7 +204,7 @@ const QS=new URLSearchParams(location.search), EDIT=QS.has("edit"), ALONE=QS.get
 const WIDS=["live","viewers","spec","goal","tops","topl","poll","msg","alert","conn","boss","war","jar","giftfeed","chatfeed"];
 const noMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const CFG={ specFadeMs:900 };
-let LAYOUT=null, LAST=null, SYS=null, PROFILE_ACCENT=null, COL=["#d21f3c","#f1f2f4","#aeabb4","#ffffff"];
+let LAYOUT=null, LAST=null, PROFILE_ACCENT=null, COL=["#d21f3c","#f1f2f4","#aeabb4","#ffffff"];
 const wrap=id=>$("w-"+id);
 const opt=(id,k,def)=>{ const o=LAYOUT&&LAYOUT.widgets[id]&&LAYOUT.widgets[id].opts; return o&&k in o?o[k]:def; };
 
@@ -260,7 +260,7 @@ function applyOpts(){
   $("totalCell").classList.toggle("hid",!opt("viewers","showTotal",true));
   $("gl").textContent=opt("goal","label","Target Gift"); $("bar").classList.toggle("hid",!opt("goal","showBar",true));
   $("tTitle").textContent=opt("tops","title","Top gifter"); $("lTitle").textContent=opt("topl","title","Top liker");
-  $("gfTitle").textContent=opt("giftfeed","title","Gift terbaru"); renderFeed("gift"); renderFeed("chat");
+  $("gfTitle").textContent=opt("giftfeed","title","Gift terbaru"); renderFeed("gift"); renderFeed("chat"); jarLabel();
   if(LAST){ setBoard("tops","tL",LAST.top,"coins",opt("tops","rows",3)); setBoard("topl","tLk",LAST.topLikes,"likes",opt("topl","rows",3)); setHw(LAST.hw); setBoss(LAST.boss); setWar(LAST.war); setJar(LAST.jar); }
 }
 
@@ -270,16 +270,9 @@ function setGoal(n,m){ $("gn").textContent=n+"/"+m; $("bar").firstElementChild.s
 // ---------- spek PC bergantian + data live ----------
 let si=0, fading=false, SPECS=[], hwKey="", specShown=Date.now(), specAt=Date.now()+5000;
 document.documentElement.style.setProperty("--fade",CFG.specFadeMs+"ms");
-function liveSub(k){
-  const s=SYS; if(!s) return null;
-  if(k==="CPU") return s.cpu+"%"+(s.cpuTemp!=null?" · "+s.cpuTemp+"°C":"");
-  if(k==="GPU") return s.gpu!=null?s.gpu+"%"+(s.gpuTemp!=null?" · "+s.gpuTemp+"°C":""):null;
-  if(k==="RAM") return s.ram+" / "+s.ramTotal+" GB";
-  return null;
-}
 function showSpec(){
   const x=SPECS[si]; if(!x) return;
-  $("specK").textContent=x.k; $("spekV").firstElementChild.textContent=x.v; $("spekL").textContent=liveSub(x.k)||x.s;
+  $("specK").textContent=x.k; $("spekV").firstElementChild.textContent=x.v; $("spekL").textContent=x.s;
   [...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===si));
   specShown=Date.now(); specAt=specShown+Math.max(2,opt("spec","rotateSec",5))*1000;
   setMarquee();
@@ -300,7 +293,7 @@ function setMarquee(){
   });
 }
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>setMarquee());
-function setHw(hw){                      // kartu spek dibuat dari hardware yang terdeteksi server (+ filter dari layout)
+function setHw(hw){                      // kartu spek dibuat dari spesifikasi yang DIISI MANUAL di aplikasi (+ filter dari layout)
   const f={cpu:opt("spec","cpu",true),gpu:opt("spec","gpu",true),ram:opt("spec","ram",true)};
   const k=JSON.stringify([hw||null,f]); if(k===hwKey) return; hwKey=k; SPECS=[];
   if(hw){
@@ -509,20 +502,31 @@ function warPush(m){ const w=$("war"); w.classList.add(m.side==="a"?"pa":"pb"); 
 
 // ---------- mini-game: toples koin (fisika sederhana, tanpa library) ----------
 const JL=26, JR=334, JBOT=378, COINS=[{r:11,a:"#f0b27a",b:"#a0602c"},{r:14,a:"#f2f5f8",b:"#8e9aa8"},{r:17,a:"#ffe27a",b:"#d99a00"},{r:26,a:"#a8f7ff",b:"#1f9bd0"}];
-let JARB=[], jarInit=false;
+let JARB=[], jarInit=false, JARJ=null;
 const jarC=$("jarC"), jx=jarC.getContext("2d");
 function jarMax(){ return opt("jar","maxCoins",120); }
 function addCoin(tier,instant){
   const t=COINS[tier]||COINS[0];
   JARB.push({x:JL+t.r+14+Math.random()*(JR-JL-2*t.r-28),y:instant?150+Math.random()*(JBOT-200):-t.r,vx:(Math.random()-.5)*60,vy:instant?0:260,r:t.r,t:tier,a:Math.random()*6.28,px:0,py:0});
   while(JARB.length>jarMax()) JARB.shift();
+  jarLabel();
 }
+// Label di bawah toples = jumlah kelereng yang benar-benar ada di toples (opsi "countMarbles"); dimatikan = total nilai koin dari server
+function jarLabel(){ const t=$("jarT"), j=JARJ||{total:0}; t.classList.toggle("hid",!opt("jar","showTotal",true)); t.textContent=fmt(opt("jar","countMarbles",true)?JARB.length:j.total)+" koin"; }
 function jarSpawn(n,tier,instant){ for(let i=0;i<n;i++){ if(instant) addCoin(tier,true); else setTimeout(()=>addCoin(tier,false),i*90); } }
 function jarFill(n){ for(let i=0;i<n;i++) addCoin(Math.random()<.65?0:Math.random()<.7?1:2,true); }
 function setJar(j){
   if(!j) return;
-  const t=$("jarT"); t.classList.toggle("hid",!opt("jar","showTotal",true)); t.textContent=fmt(j.total)+" koin";
-  if(!jarInit){ jarInit=true; if(j.total>0&&!EDIT) jarFill(Math.min(jarMax(),Math.round(Math.sqrt(j.total)*3))); }   // pulihkan tampilan saat overlay dimuat ulang
+  JARJ=j;
+  if(!jarInit){ jarInit=true; if(!EDIT) jarRestore(j); }   // pulihkan tampilan saat overlay dimuat ulang
+  jarLabel();
+}
+// Pulihkan persis sesuai kelereng yang ada (per tingkat); server lama tanpa data ini: perkiraan dari total
+function jarRestore(j){
+  if(Array.isArray(j.tiers)){ const list=[]; j.tiers.forEach((c,t)=>{ for(let i=0;i<c;i++) list.push(t); });
+    for(let i=list.length-1;i>0;i--){ const k=(Math.random()*(i+1))|0; [list[i],list[k]]=[list[k],list[i]]; }
+    list.slice(-jarMax()).forEach(t=>addCoin(t,true)); }
+  else if(j.total>0) jarFill(Math.min(jarMax(),Math.round(Math.sqrt(j.total)*3)));
 }
 const JARW={L:JL,R:JR,BOT:JBOT};
 function jarStep(dt){ JarPhysics.step(JARB,dt,JARW); }   // fisika ada di /assets/jar-physics.js (dites otomatis)
@@ -550,7 +554,7 @@ let jarLast=0;
 // ---------- efek sekali-jalan dari server ----------
 function handleFx(m){
   if(m.kind==="bossHit") bossHit(m); else if(m.kind==="bossDown") bossDown(m); else if(m.kind==="bossReset") $("bDown").classList.remove("show");
-  else if(m.kind==="coins") jarSpawn(m.n,m.tier,false); else if(m.kind==="jarReset") JARB=[];
+  else if(m.kind==="coins") jarSpawn(m.n,m.tier,false); else if(m.kind==="jarReset"){ JARB=[]; jarLabel(); }
   else if(m.kind==="warPush") warPush(m);
 }
 
@@ -566,15 +570,19 @@ function renderState(s){
   $("vw").textContent=fmt(s.viewers); $("tt").textContent=fmt(s.total);
   setGoal(s.goalNow,s.goalMax); setBoard("tops","tL",s.top,"coins",opt("tops","rows",3)); setBoard("topl","tLk",s.topLikes,"likes",opt("topl","rows",3)); setPoll(s.poll); setBoss(s.boss); setWar(s.war); setJar(s.jar);
   if(s.cfg) CFGS=s.cfg; WSOK=true; TT=s.conn&&!s.conn.tiktok&&!s.conn.noTikTok; updConn();
-  SYS=s.sys;
   if(s.profile&&s.profile.theme&&s.profile.theme.accent&&s.profile.theme.accent!==PROFILE_ACCENT){ PROFILE_ACCENT=s.profile.theme.accent; if(LAYOUT) applyTheme(LAYOUT.theme); }
   setHw(s.hw);
-  if(!fading&&SPECS[si]){ const x=SPECS[si]; $("spekL").textContent=liveSub(x.k)||x.s; }
+  if(!fading&&SPECS[si]){ const x=SPECS[si]; $("spekL").textContent=x.s; }
 }
 const WSURL=location.protocol==="http:"?"ws://"+location.host:"ws://localhost:8080";
+// Server mengirim detak tiap 5 detik. Jika tak ada pesan apa pun selama batas waktu, koneksi dianggap mati (mis. PC tidur, jaringan putus
+// tanpa pemberitahuan) → sambung ulang sendiri, supaya overlay tidak diam selamanya.
+let CURWS=null, LASTMSG=Date.now();
 function connectWS(){
   let ws; try{ ws=new WebSocket(WSURL); }catch(e){ return setTimeout(connectWS,3000); }
+  CURWS=ws; LASTMSG=Date.now();
   ws.onmessage=e=>{
+    if(ws!==CURWS) return; LASTMSG=Date.now();
     const m=JSON.parse(e.data);
     if(m.t==="layout"){ applyLayout(m.layout); return; }
     if(m.t==="fx"){ handleFx(m); return; }
@@ -583,9 +591,10 @@ function connectWS(){
     if(m.t==="feedInit"){ feedInit(m); return; }
     if(m.t==="state") renderState(m.s);
   };
-  ws.onclose=()=>{WSOK=false;updConn();setTimeout(connectWS,3000)};
+  ws.onclose=()=>{ if(ws!==CURWS) return; WSOK=false;updConn();setTimeout(connectWS,3000)};
   ws.onerror=()=>ws.close();
 }
+setInterval(()=>{ if(CURWS&&Date.now()-LASTMSG>(window.LD_WATCHDOG_MS||20000)){ const o=CURWS; CURWS=null; o.onmessage=o.onclose=o.onerror=null; try{o.close()}catch(e){} WSOK=false; updConn(); connectWS(); } },Math.min(5000,(window.LD_WATCHDOG_MS||20000)/2));
 if(EDIT){ const sc=document.createElement("script"); sc.src="/assets/overlay-edit.js"; document.body.append(sc); }
 else connectWS();
 </script>

@@ -44,7 +44,6 @@
     topLikes: [{ name: "Joko", likes: 320 }, { name: "Rini", likes: 210 }, { name: "Anto", likes: 90 }, { name: "Mira", likes: 40 }, { name: "Bimo", likes: 12 }],
     poll: { q: "Map apa selanjutnya?", open: true, options: [{ label: "Monaco", votes: 12 }, { label: "Skyway", votes: 7 }, { label: "Las Vegas", votes: 3 }] },
     cfg: { sound: false, volume: 0, showConnDot: true },
-    sys: { cpu: 34, cpuTemp: 58, ram: 18.2, ramTotal: 32, gpu: 41, gpuTemp: 62 },
     hw: { cpu: "Ryzen 7 5800X3D Eight-Core Edition", gpu: "RTX 4070 SUPER", ram: "32 GB", ramType: "DDR5" },
     boss: { name: "Naga Api", level: 2, hp: 2140, maxHp: 3900, kills: 1, dealers: [{ name: "Dedi Pratama", dmg: 980 }, { name: "Sari Dewi", dmg: 420 }, { name: "Budi", dmg: 210 }] },
     war: { a: { name: "Merah", cmd: "!merah", wins: 1, members: 14 }, b: { name: "Biru", cmd: "!biru", wins: 0, members: 9 }, p: 62, round: 2, winner: null, endsAt: Date.now() + 95000 },

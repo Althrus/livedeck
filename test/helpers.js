@@ -5,9 +5,20 @@ const WebSocket = require("ws"), { PNG } = require("pngjs");
 const WebcastEvent = { CHAT: "chat", MEMBER: "member", GIFT: "gift", ROOM_USER: "roomUser", SOCIAL: "social", LIKE: "like", FOLLOW: "follow", STREAM_END: "streamEnd" };
 const ControlEvent = { CONNECTED: "connected", DISCONNECTED: "disconnected", ERROR: "error" };
 let lastLive = null;
-class FakeLive extends EE { constructor() { super(); lastLive = this; } async connect() { this.emit("connected", { roomId: "1" }); } }
+// Setiap instance koneksi tercatat di lives; liveCtl mengatur perilaku connect() berikutnya (gagal / menggantung) untuk menguji pengawas koneksi.
+const lives = [], liveCtl = { fail: [], hang: 0 };
+class FakeLive extends EE {
+  constructor(user, options) { super(); this.user = user; this.options = options; this.connects = 0; lastLive = this; lives.push(this); }
+  async connect() {
+    this.connects++;
+    if (liveCtl.hang > 0) { liveCtl.hang--; return new Promise(() => {}); }
+    if (liveCtl.fail.length) { const f = liveCtl.fail.shift(); throw Object.assign(new Error(f.message), { name: f.name || "Error" }); }
+    this.emit("connected", { roomId: "1" });
+  }
+  async disconnect() { this.disconnected = true; }
+}
 
-const obsFake = { hud: true, scene: "Portrait HUD", sceneCalls: [], regions: null, scenes: ["Portrait HUD", "Lobby", "Gameplay", "BRB"], failShot: false };
+const obsFake = { hud: true, scene: "Portrait HUD", sceneCalls: [], connects: [], regions: null, scenes: ["Portrait HUD", "Lobby", "Gameplay", "BRB"], failShot: false };
 function makeShot() {
   const p = new PNG({ width: 480, height: 270 }); p.data.fill(20); for (let i = 3; i < p.data.length; i += 4) p.data[i] = 255;
   if (obsFake.hud && obsFake.regions) for (const [x0, y0, x1, y1] of obsFake.regions)
@@ -15,7 +26,7 @@ function makeShot() {
   return "data:image/png;base64," + PNG.sync.write(p).toString("base64");
 }
 class FakeObs extends EE {
-  async connect() {} async disconnect() {}
+  async connect(url, password) { obsFake.connects.push({ url, password }); } async disconnect() {}
   async call(m, a) {
     if (m === "GetSourceScreenshot") { if (obsFake.failShot) throw new Error("No source was found"); return { imageData: makeShot() }; }
     if (m === "GetSceneList") return { scenes: obsFake.scenes.map(sceneName => ({ sceneName })) };
@@ -47,8 +58,8 @@ async function boot(opts = {}) {
 
 // klien WebSocket yang mengumpulkan pesan
 async function client(port, wsOpts = {}) {
-  const ws = new WebSocket("ws://127.0.0.1:" + port, wsOpts), c = { ws, state: null, alerts: [], toasts: [], huds: [] };
-  ws.on("message", raw => { const m = JSON.parse(raw); if (m.t === "state") c.state = m.s; else if (m.t === "alert") c.alerts.push(m); else if (m.t === "toast") c.toasts.push(m.text); else if (m.t === "hud") c.huds.push(m); });
+  const ws = new WebSocket("ws://127.0.0.1:" + port, wsOpts), c = { ws, state: null, alerts: [], toasts: [], toastRaw: [], huds: [], raw: [] };
+  ws.on("message", raw => { c.raw.push(String(raw)); const m = JSON.parse(raw); if (m.t === "toast") c.toastRaw.push(m); if (m.t === "state") c.state = m.s; else if (m.t === "alert") c.alerts.push(m); else if (m.t === "toast") c.toasts.push(m.text); else if (m.t === "hud") c.huds.push(m); });
   c.send = o => ws.send(JSON.stringify(o)); c.close = () => ws.terminate();
   await new Promise((res, rej) => { ws.once("open", res); ws.once("error", rej); ws.once("unexpected-response", (rq, rs) => rej(Object.assign(new Error("HTTP " + rs.statusCode), { status: rs.statusCode }))); });
   await until(() => c.state);
@@ -56,4 +67,4 @@ async function client(port, wsOpts = {}) {
 }
 const user = (id, nickname, extra = {}) => ({ id, nickname, ...extra });
 const avatar = n => ({ avatarThumb: { urlList: ["https://x/a" + n + ".heic", "https://x/a" + n + ".jpeg"] } });
-module.exports = { boot, client, sleep, until, user, avatar, obsFake, WebcastEvent, ControlEvent };
+module.exports = { boot, client, sleep, until, user, avatar, obsFake, WebcastEvent, ControlEvent, lives, liveCtl };

@@ -69,11 +69,12 @@ test("toples koin: jumlah dan tingkat koin dari gift, total tersimpan, reset", a
   t.live().emit("gift", gift("b", "B", 1, 30));            // tier 1
   t.live().emit("gift", gift("c", "C", 1, 100));           // tier 2
   t.live().emit("gift", gift("d", "D", 1, 1000));          // tier 3 (besar)
-  t.live().emit("gift", gift("e", "E", 50, 1, 1));         // 50 gift kecil → dibatasi 12 koin visual
+  t.live().emit("gift", gift("e", "E", 50, 1, 1));         // 50 gift kecil → dibatasi 30 kelereng per gift
   await until(() => c.state.jar.gifts === 56);
-  const coins = f.filter(x => x.kind === "coins"); assert.deepEqual(coins.map(x => [x.tier, x.n]), [[0, 3], [1, 1], [2, 1], [3, 1], [0, 12]]);
+  const coins = f.filter(x => x.kind === "coins"); assert.deepEqual(coins.map(x => [x.tier, x.n]), [[0, 3], [1, 1], [2, 1], [3, 1], [0, 30]]);
   assert.equal(c.state.jar.total, 3 + 30 + 100 + 1000 + 50);
-  c.send({ cmd: "jarReset" }); await until(() => c.state.jar.total === 0); assert.ok(f.some(x => x.kind === "jarReset"));
+  assert.equal(c.state.jar.count, 36, "label di overlay = jumlah kelereng yang ADA (3+1+1+1+30), bukan total nilai koin"); assert.deepEqual(c.state.jar.tiers, [33, 1, 1, 1]);
+  c.send({ cmd: "jarReset" }); await until(() => c.state.jar.total === 0); assert.ok(f.some(x => x.kind === "jarReset")); assert.equal(c.state.jar.count, 0);
   c.send({ cmd: "testJar", tier: 3 }); await until(() => c.state.jar.total > 0); assert.equal(f.at(-1).tier, 3);
   c.close(); await t.close();
 });

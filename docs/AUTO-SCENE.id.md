@@ -25,14 +25,14 @@ Hal yang sengaja **tidak** dilakukan:
 ## Yang harus disiapkan (sekali saja)
 
 ### 1. Aktifkan WebSocket di OBS
-*Tools → WebSocket Server Settings* → centang **Enable**, port **4455**, beri **password**. Password itu juga ditulis di file `.env` (`OBS_PASSWORD=`) atau lewat `npm run setup`.
+*Tools → WebSocket Server Settings* → centang **Enable**, port **4455**, beri **password**. Isi password itu di LiveDeck: *Kontrol live → Koneksi*.
 
 Cek di Panel: chip **OBS** harus menyala.
 
 ### 2. Nama sumber game harus persis sama
 Di OBS lihat kotak **Sources**: cari sumber *Game Capture* untuk game-mu dan lihat namanya. Nama itu harus sama persis (huruf besar/kecil dan spasi) dengan yang diharapkan LiveDeck:
 - profil **the-finals** mengharapkan `THE FINALS`,
-- kalau namamu lain, isi `OBS_GAME_SOURCE=NamaSumberKamu` di `.env` lalu jalankan ulang.
+- kalau namamu lain, isi kolom *Nama sumber game di OBS* di *Kontrol live → Koneksi* (langsung berlaku).
 
 ### 3. Buat dua scene dengan nama yang persis
 Profil the-finals memakai:
@@ -75,8 +75,8 @@ Kamu bisa mengetesnya **tanpa live TikTok**: jalankan server, buka game, masuk d
 
 | Gejala di Panel / layar | Penyebab dan solusi |
 |---|---|
-| Chip **OBS** mati | WebSocket belum aktif, port salah, atau password di `.env` salah. |
-| ⚠ *Tidak bisa membaca sumber game "…" di OBS* | Nama sumber tidak cocok. Samakan dengan daftar Sources OBS atau isi `OBS_GAME_SOURCE` di `.env`. |
+| Chip **OBS** mati | WebSocket belum aktif, port salah, atau password di *Koneksi* salah. |
+| ⚠ *Tidak bisa membaca sumber game "…" di OBS* | Nama sumber tidak cocok. Samakan dengan daftar Sources OBS atau isi *Nama sumber game di OBS* di *Koneksi*. |
 | ⚠ *Scene belum ada di OBS: Lobby* | Buat scene dengan nama persis itu (atau impor dari Studio HUD). |
 | Angka HUD selalu 0% | Sumber game sedang hitam/tidak menangkap game. Cek Game Capture; pastikan sumbernya ada di kedua scene. |
 | Salah mendeteksi (lobby dikira match) | Jalankan kalibrasi ulang. Kalau pesan hasil bilang match dan lobby "terlalu mirip", area HUD profil tidak cocok dengan layout game-mu. Lihat `docs/PROFILES.md` untuk menyesuaikan area. |

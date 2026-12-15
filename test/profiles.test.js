@@ -1,22 +1,6 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path");
-const hw = require("../src/hardware"), cfg = require("../src/config");
-
-test("nama CPU/GPU dirapikan", () => {
-  assert.equal(hw.cleanCpu("Intel(R) Core(TM) i9-12900K CPU @ 3.20GHz"), "i9-12900K");
-  assert.equal(hw.cleanCpu("Core™ i9-12900K"), "i9-12900K");
-  assert.equal(hw.cleanCpu("AMD Ryzen 7 5800X 8-Core Processor"), "Ryzen 7 5800X");
-  assert.equal(hw.cleanCpu("Intel(R) Core(TM) Ultra 7 155H"), "Core Ultra 7 155H");
-  assert.equal(hw.cleanGpu("NVIDIA GeForce RTX 4070 SUPER"), "RTX 4070 SUPER");
-  assert.equal(hw.cleanGpu("AMD Radeon RX 7800 XT"), "Radeon RX 7800 XT");
-  assert.equal(hw.cleanGpu("Intel(R) UHD Graphics 770"), "UHD Graphics 770");
-});
-test("GPU terpisah dipilih di atas GPU bawaan prosesor", () => {
-  const g = hw.pickGpu([{ vendor: "Intel", model: "UHD Graphics 770", vram: 128 }, { vendor: "NVIDIA", model: "NVIDIA GeForce RTX 4070 SUPER", vram: 12282 }]);
-  assert.match(g.model, /4070/);
-  assert.equal(hw.pickGpu([]), null);
-});
-test("teks hardware", () => assert.equal(hw.hwText({ cpu: "a", gpu: "", ram: "64 GB", ramType: "DDR5" }), "a · 64 GB DDR5"));
+const { hwText } = require("../src/specs"), cfg = require("../src/config");
 
 test("semua profil yang dikirim valid", () => {
   const map = cfg.loadProfiles(); assert.ok(map.has("generic")); assert.ok(map.has("the-finals"));
@@ -42,10 +26,8 @@ test(".env dibaca tanpa menimpa variabel yang sudah ada", () => {
   assert.equal(process.env.LD_A, "sudah"); assert.equal(process.env.LD_B, "dua kata"); assert.equal(process.env.LD_C, "");
 });
 
-test("nama CPU format 'Nth Gen' (Windows) dirapikan", () => {
-  for (const [raw, want] of [
-    ["12th Gen Intel(R) Core(TM) i9-12900K", "i9-12900K"], ["Gen Intel(R) Core(TM) i9-12900K", "i9-12900K"],
-    ["13th Gen Intel(R) Core(TM) i7-13700KF", "i7-13700KF"], ["11th Gen Intel(R) Core(TM) i5-11400 @ 2.60GHz", "i5-11400"],
-    ["Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz", "i5-10400F"], ["AMD Ryzen 9 7950X3D 16-Core Processor", "Ryzen 9 7950X3D"], ["Intel(R) Core(TM) Ultra 9 185H", "Core Ultra 9 185H"]
-  ]) assert.equal(hw.cleanCpu(raw), want, raw);
+test("teks spesifikasi dari isian manual: kolom kosong dilewati, tipe RAM menempel pada RAM", () => {
+  assert.equal(hwText({ cpu: "a", gpu: "", ram: "64 GB", ramType: "DDR5" }), "a · 64 GB DDR5");
+  assert.equal(hwText({ cpu: "", gpu: "", ram: "", ramType: "DDR5" }), "", "tipe RAM tanpa RAM tidak tampil sendirian");
+  assert.equal(hwText({ cpu: "Ryzen 7 5800X3D", gpu: "RTX 4070 SUPER", ram: "32 GB", ramType: "" }), "Ryzen 7 5800X3D · RTX 4070 SUPER · 32 GB");
 });

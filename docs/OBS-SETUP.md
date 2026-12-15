@@ -1,6 +1,6 @@
 # OBS setup
 
-1. **OBS ≥ 28** already includes WebSocket. Open *Tools → WebSocket Server Settings*, enable the server (port 4455) and set a password. Put that password in `.env` (`OBS_PASSWORD=`), never in a file you commit.
+1. **OBS ≥ 28** already includes WebSocket. Open *Tools → WebSocket Server Settings*, enable the server (port 4455) and set a password. Enter that password in LiveDeck under *Kontrol live → Koneksi* (it is stored in `data/connection.json`, which is git-ignored), never in a file you commit.
 2. *Settings → Video*: set Base and Output resolution to **1080x1920** for a vertical TikTok LIVE.
 3. Add the overlay: *Sources → + → Browser*, URL `http://localhost:8080/overlay`, width **1080**, height **1920**. Tick **Control audio via OBS** if you want alert sounds in the OBS mixer (add `?mute` to the URL to silence them).
 4. Create (or import from the Studio, see below) the scenes named in your game profile, e.g. `Portrait HUD` and `Lobby`, and a game-capture source with the profile's `gameSource` name.

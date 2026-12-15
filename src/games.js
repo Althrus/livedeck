@@ -63,8 +63,10 @@ function createGames({ S, state, fx, alert, broadcast }) {
   const tick = setInterval(() => { if (war.endsAt && war.winner === null && Date.now() >= war.endsAt) endRound(war.p > 50 ? "a" : war.p < 50 ? "b" : null); }, 500);
 
   // ================= TOPLES KOIN =================
-  const jar = { total: 0, gifts: 0 };
-  const publishJar = () => { state.jar = { total: jar.total, gifts: jar.gifts }; };
+  // Toples: marbles = tingkat tiap kelereng yang ADA di toples (FIFO, maks. JAR_CAP), sama dengan yang tampak di overlay. Label di overlay
+  // menampilkan jumlah kelereng ini (bukan total nilai koin, yang bisa sangat berbeda: 1 gift Galaxy = 1.000 koin tetapi hanya 1 kelereng).
+  const JAR_CAP = 200, jar = { total: 0, gifts: 0, marbles: [] };
+  const publishJar = () => { const tiers = [0, 0, 0, 0]; for (const k of jar.marbles) tiers[k]++; state.jar = { total: jar.total, gifts: jar.gifts, count: jar.marbles.length, tiers }; };
 
   // ================= pintu masuk dari server =================
   function onGift(g) {
@@ -73,8 +75,11 @@ function createGames({ S, state, fx, alert, broadcast }) {
     hitBoss(user, units * S.bossCoinDmg, "gift");
     const side = war.members.get(g.id); if (side) push(side, units * 0.15 * power(), user);
     const per = g.count ? g.coins / g.count : 0, tier = per >= 500 ? 3 : per >= 50 ? 2 : per >= 5 ? 1 : 0;
-    fx({ kind: "coins", n: tier === 3 ? Math.min(g.count, 3) : clamp(g.count, 1, 12), tier, name: g.name, avatar: g.avatar || "" });
-    jar.total += g.coins; jar.gifts += g.count; publishJar();
+    const n = tier === 3 ? Math.min(g.count, 5) : clamp(g.count, 1, 30);   // kelereng yang jatuh untuk gift ini
+    fx({ kind: "coins", n, tier, name: g.name, avatar: g.avatar || "" });
+    jar.total += g.coins; jar.gifts += g.count;
+    for (let i = 0; i < n; i++) jar.marbles.push(tier); while (jar.marbles.length > JAR_CAP) jar.marbles.shift();
+    publishJar();
   }
   function onLike(u, count) {
     if (!(count > 0)) return;
@@ -94,7 +99,7 @@ function createGames({ S, state, fx, alert, broadcast }) {
       case "warReset": war.members.clear(); war.wins = { a: 0, b: 0 }; war.round = 1; war.ending = false; timers.forEach(clearTimeout); timers.clear(); startRound(); break;
       case "warNewRound": war.ending = false; timers.forEach(clearTimeout); timers.clear(); war.round++; startRound(); break;
       case "testWarPush": { const side = m.side === "b" ? "b" : "a"; push(side, 12, { id: "tes", name: "Penonton Tes" }); break; }
-      case "jarReset": jar.total = 0; jar.gifts = 0; publishJar(); fx({ kind: "jarReset" }); break;
+      case "jarReset": jar.total = 0; jar.gifts = 0; jar.marbles = []; publishJar(); fx({ kind: "jarReset" }); break;
       case "testJar": onGift({ id: "tes-jar", name: "Penonton Tes", avatar: "", coins: 20 * (m.tier === 3 ? 500 : 1), count: m.tier === 3 ? 1 : 8 }); break;
       default: return false;
     }
@@ -103,11 +108,50 @@ function createGames({ S, state, fx, alert, broadcast }) {
   function reset() {            // live baru
     boss.level = 1; boss.kills = 0; spawnBoss();
     war.members.clear(); war.wins = { a: 0, b: 0 }; war.round = 1; war.ending = false; timers.forEach(clearTimeout); timers.clear(); startRound();
-    jar.total = 0; jar.gifts = 0; publishJar();
+    jar.total = 0; jar.gifts = 0; jar.marbles = []; publishJar();
   }
   function refresh() { publishWar(); if (boss.dealers.size === 0 && boss.hp === boss.maxHp) spawnBoss(); else publishBoss(); }   // setelah pengaturan diubah
   function close() { clearInterval(tick); timers.forEach(clearTimeout); timers.clear(); }
   reset();
-  return { onGift, onLike, onChat, command, reset, refresh, close, boss, war, jar };
+  // ---------- simpan/pulihkan (dipakai pemulihan sesi: progres boss, tarik tambang, toples tidak hilang saat server dimulai ulang) ----------
+  function snapshot() {
+    return {
+      boss: { level: boss.level, hp: boss.hp, maxHp: boss.maxHp, kills: boss.kills, dealers: [...boss.dealers].sort((a, b) => b[1].dmg - a[1].dmg).slice(0, 50) },
+      war: { p: war.p, round: war.round, wins: { a: war.wins.a, b: war.wins.b }, winner: war.winner, members: [...war.members].slice(0, 3000) },
+      jar: { total: jar.total, gifts: jar.gifts, marbles: jar.marbles.slice() },
+    };
+  }
+  // d berasal dari file di disk: dianggap tidak tepercaya, semua nilai divalidasi dan dibatasi.
+  function restore(d) {
+    if (!d || typeof d !== "object") return false;
+    const num = (x, lo, hi, def) => { const v = Number(x); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; }, s60 = x => String(x == null ? "" : x).slice(0, 60);
+    const b = d.boss;
+    if (b && typeof b === "object") {
+      boss.level = Math.floor(num(b.level, 1, 100000, 1)); boss.kills = Math.floor(num(b.kills, 0, 1e9, 0));
+      boss.maxHp = Math.max(10, Math.floor(num(b.maxHp, 10, 1e12, hpFor(boss.level)))); boss.hp = Math.floor(num(b.hp, 0, boss.maxHp, boss.maxHp)); if (boss.hp <= 0) boss.hp = boss.maxHp;
+      boss.dealers.clear();
+      for (const p of (Array.isArray(b.dealers) ? b.dealers : []).slice(0, 50)) if (Array.isArray(p) && p[1] && typeof p[1] === "object") boss.dealers.set(s60(p[0]), { name: s60(p[1].name), dmg: Math.floor(num(p[1].dmg, 0, 1e12, 0)), avatar: s60(p[1].avatar) });
+      publishBoss();
+    }
+    const w = d.war;
+    if (w && typeof w === "object") {
+      war.wins = { a: Math.floor(num(w.wins && w.wins.a, 0, 1e6, 0)), b: Math.floor(num(w.wins && w.wins.b, 0, 1e6, 0)) };
+      war.round = Math.floor(num(w.round, 1, 1e6, 1)); war.p = num(w.p, 0, 100, 50);
+      war.members.clear();
+      for (const p of (Array.isArray(w.members) ? w.members : []).slice(0, 3000)) if (Array.isArray(p) && (p[1] === "a" || p[1] === "b")) war.members.set(s60(p[0]), p[1]);
+      // timer ronde tidak ikut tersimpan: jika sedang jeda antar-ronde (sudah ada pemenang) mulai ronde berikutnya; jika tidak, lanjutkan ronde dengan waktu penuh
+      if (w.winner !== null && w.winner !== undefined) { war.round++; war.p = 50; }
+      war.winner = null; war.ending = false; war.endsAt = S.warRoundSec > 0 ? Date.now() + S.warRoundSec * 1000 : null;
+      publishWar();
+    }
+    const j = d.jar;
+    if (j && typeof j === "object") {
+      jar.total = num(j.total, 0, 1e12, 0); jar.gifts = Math.floor(num(j.gifts, 0, 1e12, 0));
+      jar.marbles = (Array.isArray(j.marbles) ? j.marbles : []).slice(-JAR_CAP).map(t => (t === 1 || t === 2 || t === 3 ? t : 0)); publishJar();
+    }
+    return true;
+  }
+
+  return { onGift, onLike, onChat, command, reset, refresh, close, snapshot, restore, boss, war, jar };
 }
 module.exports = { createGames, cmdOf };

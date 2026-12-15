@@ -82,18 +82,21 @@
     }, 250);
   }
   function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.remove("show"), 3800); }
+  let curWs = null, lastMsg = Date.now();
   function connectWS() {
-    ws = new WebSocket("ws://" + location.host);
-    ws.onopen = () => setStatus("Tersimpan ✓");
+    const w = ws = curWs = new WebSocket("ws://" + location.host); lastMsg = Date.now();
+    ws.onopen = () => { if (w === curWs) setStatus("Tersimpan ✓"); };
     ws.onmessage = e => {
+      if (w !== curWs) return; lastMsg = Date.now();
       const m = JSON.parse(e.data);
       if (m.t === "layout" && m.cid !== CID && m.reason !== "init") loadModel(m.layout);
       else if (m.t === "state") { presets = m.s.presets || []; buildPresets(); }
       else if (m.t === "toast" && /[Pp]reset|File dihapus|File tidak/.test(m.text)) toast(m.text);
     };
-    ws.onclose = () => { setStatus("Server terputus"); setTimeout(connectWS, 2000); };
+    ws.onclose = () => { if (w !== curWs) return; setStatus("Server terputus"); setTimeout(connectWS, 2000); };
     ws.onerror = () => ws.close();
   }
+  setInterval(() => { if (curWs && Date.now() - lastMsg > (window.LD_WATCHDOG_MS || 20000)) { const o = curWs; curWs = null; o.onmessage = o.onclose = o.onerror = null; try { o.close(); } catch (e) {} setStatus("Server terputus"); connectWS(); } }, Math.min(5000, (window.LD_WATCHDOG_MS || 20000) / 2));
 
   // ---------- kontrol ----------
   function edited(final) { pushLayout(); queueSave(); if (final) commit(); }

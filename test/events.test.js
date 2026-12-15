@@ -71,7 +71,7 @@ test("perintah chat dan giveaway (pemenang membawa avatar)", async () => {
   c.close(); await t.close();
 });
 
-test("!spek memakai hardware terdeteksi atau teks buatan sendiri", async () => {
+test("!spek memakai spesifikasi yang diisi manual atau teks buatan sendiri", async () => {
   const t = await boot({ env: { COMMAND_COOLDOWN_MS: 0 } }), c = await client(t.port);
   c.send({ cmd: "saveSettings", s: { cpuName: "CPU Uji", gpuName: "GPU Uji", ramName: "32 GB", specsText: "" } });
   await until(() => c.state.hwText.includes("CPU Uji")); assert.equal(c.state.hwText, "CPU Uji · GPU Uji · 32 GB");

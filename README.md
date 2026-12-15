@@ -17,7 +17,7 @@
 - **Chat commands**: `!spek`, `!join`/`!tim`, `!top`, `!liker`, `!target`.
 - **Custom elements**: add text (with live variables like `{viewers}`), images/GIFs, shapes with glass blur, clocks & countdowns, scrolling tickers, social badges and progress bars — plus your own **uploaded images and fonts** ([docs/ELEMENTS.md](docs/ELEMENTS.md)).
 - **Visual overlay editor** (`/editor`): drag & resize widgets with snapping, three canvas sizes (9:16, 16:9, 1:1), themes, per-widget options, undo/redo, shareable presets, and every widget usable as its own OBS Browser Source. Changes appear live in OBS.
-- **Hardware card** detected automatically (CPU/GPU/RAM) with live load — no configuration.
+- **PC specs card** (CPU/GPU/RAM): you type the specs yourself under *Kontrol live → Spesifikasi PC*; they rotate on the overlay and answer `!spek`. There is deliberately **no automatic detection and no live load/temperature**: the library that did it ran `nvidia-smi.exe` synchronously without a timeout and froze the whole program while a game loaded the GPU.
 - **Game profiles**: one small JSON per game; HUD detection switches OBS between your *match* and *lobby* scenes automatically, with **one-click calibration** (no coordinates to type).
 - **One app for everything** (`/`): live control, the visual overlay editor, HUD Crop Studio and the recap card in a single window with a status bar (connections, viewers, coins, gift goal). Works on a phone over LAN too.
 - **HUD Crop Studio** (the *Studio HUD* tab): generates an OBS scene collection with a centered 9:16 gameplay crop and the HUD cut out and placed above the chat area.
@@ -29,7 +29,7 @@
 
 1. Install [Node.js](https://nodejs.org) (LTS) and [OBS](https://obsproject.com).
 2. Download/clone this repo, double-click **`start-demo.bat`** to see it working with fake events.
-3. For a real stream: double-click **`start.bat`** (first run asks for your TikTok username, game profile and OBS password and saves them in `.env`). Start your TikTok LIVE; the server connects automatically.
+3. For a real stream: double-click **`start.bat`**. LiveDeck opens in your browser; on first run, fill in your **TikTok username** (and the OBS password if you set one) under **Kontrol live → Koneksi** and press *Simpan koneksi*. Nothing is asked in the terminal and no file needs editing. Start your TikTok LIVE; LiveDeck connects automatically and reconnects by itself if the link drops.
 
 Linux/macOS: `npm install && npm run demo` / `npm start`.
 
@@ -44,8 +44,27 @@ The old addresses `/panel`, `/studio` and `/recap` still work and open the match
 
 ## Configuration
 
-- `.env` (created by `npm run setup`): TikTok username, OBS password, profile, port. See `.env.example`.
-- Everything else (goal, alert thresholds, texts, sound, hardware names…) is changed in the **panel → Settings** and stored in `data/settings.json`.
+- **Everything is set in the app** (*Kontrol live → Koneksi*): TikTok username, OBS address/password, game source name, path to `obs64.exe`, optional Sign API key. Saved in `data/connection.json` (git-ignored); passwords are never shown again, and changes apply immediately.
+- `.env` is now only an optional fallback (and for `PORT`, `ALLOW_LAN`). Values saved in the app win over `.env`. See `.env.example`.
+
+### If the whole app freezes (overlay dead, the page only "buffers")
+
+Two causes are handled, plus a safety net:
+
+- **Do not click inside the CMD window while live.** On Windows, clicking it starts *Select* mode (QuickEdit), which **pauses any program writing to that window** until you press Enter/Esc. If the window title starts with "Select", that is what happened: press Esc. LiveDeck now stops writing to the window after the startup info (everything goes to `data/log.txt` and the app's *Catatan sistem* card) and runs the server as a separate child process, so a click can no longer pause it.
+- **Per-event work used to grow with the number of viewers** (every like re-sorted the entire viewer list and re-sent the full state to every client). It is now constant-cost, updates are coalesced (max ~20 snapshots/s) and a client that cannot keep up (e.g. a frozen OBS browser) can no longer pile up memory on the server.
+- **Safety net:** `start.bat` runs a supervisor that checks `/healthz` every 5 s. If the server stops answering for ~20 s it is force-killed and restarted automatically, and the live counters (viewers, likes, coins, gift goal, top lists) continue from `data/session.json` if the TikTok room is the same. Use `--no-supervisor` to run without it.
+
+- **Root cause found in a real log: `nvidia-smi` blocked the server.** The system-load library runs `nvidia-smi.exe` synchronously without a timeout, which freezes the whole program for seconds while a game loads the GPU. CPU/GPU/temperature are now read in a separate worker thread, so this can no longer stall the overlay or the app.
+
+The top bar and the *Koneksi* card show server health (memory, event-loop delay, events/s); `data/log.txt` gets a **Kesehatan** line every minute, which shows what happened before a freeze.
+
+### If events stop arriving
+
+The TikTok library sends a heartbeat but never checks the reply, so a silently dead connection can look "connected". LiveDeck watches for this: if **no data at all** arrives for 90 seconds, it drops the old connection and builds a new one, backing off gradually so it does not hammer TikTok. The **data terakhir** counter in the top bar and the status line in *Koneksi* show how long ago data last arrived; every stall and reconnect is also written to `data/log.txt`. The overlay and the app also reconnect to LiveDeck by themselves if it stops sending.
+
+If it keeps happening: press *Sambungkan ulang TikTok*; check `data/log.txt` for the reason (not live, HTTP 429 rate limit, ...); for 429 errors fill in a **Sign API key** under *Koneksi → Lanjutan*. The stall limit can be changed with `TIKTOK_STALE_MS` (milliseconds) in `.env`.
+- Everything else (goal, alert thresholds, texts, sound…) is changed in the **panel → Settings** and stored in `data/settings.json`.
 - Flags: `--demo`, `--no-tiktok`, `--debug` (print raw TikTok events), `--lan` (see Security).
 
 ## Automatic scene switching

@@ -44,7 +44,16 @@ function createObsHud(ctx) {
       later(connect, 10000);
     }
   }
-  obs.on("ConnectionClosed", () => { if (closed) return; state.conn.obs = false; ctx.broadcast(); later(connect, 10000); });
+  let skipClose = false;
+  obs.on("ConnectionClosed", () => { if (closed) return; if (skipClose) { skipClose = false; return; } state.conn.obs = false; ctx.broadcast(); later(connect, 10000); });
+  // dipanggil saat URL/password/sumber game OBS diganti dari GUI: putuskan lalu sambung lagi dengan nilai baru
+  async function reconnect() {
+    if (closed) return;
+    timers.forEach(clearTimeout); timers.clear(); warnedConnect = false;
+    if (state.conn.obs) skipClose = true;   // penutupan ini disengaja: jangan jadwalkan sambung ulang kedua
+    try { await obs.disconnect(); } catch (e) {}
+    state.conn.obs = false; ctx.broadcast(); connect();
+  }
 
   async function shot() {
     const r = await obs.call("GetSourceScreenshot", { sourceName: gameSource(), imageFormat: "png", imageWidth: 480, imageHeight: 270 });
@@ -127,6 +136,6 @@ function createObsHud(ctx) {
     closed = true; clearInterval(interval); timers.forEach(clearTimeout); timers.clear();
     try { await obs.disconnect(); } catch (e) {}
   }
-  return { start, close, calibrate, resetCalibration, onProfileChange, refreshState };
+  return { start, close, reconnect, calibrate, resetCalibration, onProfileChange, refreshState };
 }
 module.exports = { createObsHud, whiteRatio };

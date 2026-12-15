@@ -22,7 +22,7 @@ const DEFAULTS = {
   likeStep: 500,        // efek tiap kelipatan likes
   likeUserStep: 100,    // popup tiap penonton mencapai kelipatan likes ini (0 = mati)
   bigGiftCoins: 500,    // gift >= koin ini dianggap gift besar
-  specsText: "",        // balasan !spek (kosong = otomatis dari hardware)
+  specsText: "",        // balasan !spek (kosong = disusun dari CPU · GPU · RAM di bawah)
   joinText: "Ketik !join untuk ikut giveaway",
   greetJoin: true, followAlert: true, sound: true, volume: 50, showConnDot: true,
   bossNames: "Raksasa Besi, Naga Api, Golem Es, Kraken",   // nama boss berurutan (pisahkan dengan koma)
@@ -31,7 +31,7 @@ const DEFAULTS = {
   warNameA: "Merah", warNameB: "Biru", // nama tim tarik tambang (perintah chat otomatis: !merah, !biru)
   warRoundSec: 0, warPower: 5,        // lama ronde (0 = tanpa batas waktu) dan kekuatan dorongan (1-10)
   profile: null,        // id profil game (null = ikut env PROFILE, lalu "generic")
-  cpuName: "", gpuName: "", ramName: "",   // kosong = deteksi otomatis
+  cpuName: "", gpuName: "", ramName: "", ramType: "",   // spesifikasi PC, diisi manual (kosong = tidak ditampilkan)
   calib: {}             // hasil kalibrasi HUD per profil: { "<id>": { min, calOn, calOff } }
 };
 
@@ -61,11 +61,11 @@ function sanitizeSettings(inp, profileIds = []) {
   const out = {};
   const n = (k, min, max) => { if (inp[k] == null || inp[k] === "") return; const v = Number(inp[k]); if (Number.isFinite(v)) out[k] = Math.round(Math.min(max, Math.max(min, v))); };
   const b = k => { if (typeof inp[k] === "boolean") out[k] = inp[k]; };
-  const t = (k, allowEmpty) => { if (typeof inp[k] !== "string") return; const v = inp[k].trim().slice(0, 120); if (v || allowEmpty) out[k] = v; };
+  const t = (k, allowEmpty) => { if (typeof inp[k] !== "string") return; const v = inp[k].replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 120); if (v || allowEmpty) out[k] = v; };
   n("goalMax", 1, 100000); n("goalStep", 1, 100000); n("likeStep", 10, 1000000); n("likeUserStep", 0, 1000000); n("bigGiftCoins", 1, 10000000); n("volume", 0, 100);
   ["autoLevel", "greetJoin", "followAlert", "sound", "showConnDot"].forEach(b);
   n("bossHp", 10, 100000000); n("bossGrowth", 0, 500); n("bossCoinDmg", 1, 100000); n("bossLikeDmg", 0, 1000); n("warRoundSec", 0, 7200); n("warPower", 1, 10);
-  t("joinText"); t("bossNames"); t("warNameA"); t("warNameB"); ["specsText", "cpuName", "gpuName", "ramName"].forEach(k => t(k, true));
+  t("joinText"); t("bossNames"); t("warNameA"); t("warNameB"); ["specsText", "cpuName", "gpuName", "ramName", "ramType"].forEach(k => t(k, true));
   if (typeof inp.profile === "string" && profileIds.includes(inp.profile)) out.profile = inp.profile;
   return out;
 }

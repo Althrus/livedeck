@@ -10,9 +10,13 @@ OBS ◀──(obs-websocket-js)── src/obs-hud.js ───┘  └─ comman
 | File | Role |
 |---|---|
 | `src/server.js` | `createApp(opts)`: HTTP/WS server, event handlers (gift, like, follow, chat…), state, panel commands, security checks. `main()` reads `.env`/CLI flags. |
+| `src/tiktok-link.js` | TikTok connection supervisor: stall watchdog (no data for N s → build a fresh connection), backoff reconnect, not-live / 429 handling, status for the UI. |
+| `scripts/supervisor.js` | Process supervisor used by `start.js`: runs the server as a child, checks `/healthz`, force-kills and restarts it if it stops answering or crashes. |
+| `src/specs.js` | Builds the PC-specs text (`CPU · GPU · RAM [type]`) from the fields typed in the app. No hardware detection: it used a library that blocked the event loop. |
+| `src/session.js` | Small snapshot of the running live (`data/session.json`) so counters survive a restart; ignored when stale (15 min), corrupt, or for a different TikTok room. No secrets. |
+| `src/connection.js` | Connection settings saved from the app (`data/connection.json`): TikTok username, OBS URL/password, game source, OBS path, Sign API key. Validated; secrets are never sent back to the browser. |
 | `src/config.js` | `.env` loader, settings (defaults, load/save, `sanitizeSettings`), profile loader and validator. |
 | `src/obs-hud.js` | OBS connection, HUD detection per profile, automatic scene switching, calibration. |
-| `src/hardware.js` | Auto-detected hardware names and live load. |
 | `src/uploads.js` | Image/font uploads: content-based type detection, limits, safe names. Served from `/uploads/<name>` with a sandbox CSP. |
 | `src/games.js` | Boss battle, tug-of-war and coin-jar logic (pure, unit-tested). Receives gifts/likes/chat from the server; publishes `state.boss/war/jar` and one-shot `fx` messages. |
 | `src/layout.js` | Widget catalog, themes, per-canvas default positions, strict sanitizers, `layout.json` + presets store. |
@@ -25,7 +29,7 @@ OBS ◀──(obs-websocket-js)── src/obs-hud.js ───┘  └─ comman
 
 ## Messages (server → pages)
 
-- `{t:"state", s:{…}}` — full state: viewers, goal, leaderboards, poll, settings (`cfg`), hardware (`hw`), profile, HUD calibration (`hudCal`), connection flags.
+- `{t:"state", s:{…}}` — full state: viewers, goal, leaderboards, poll, settings (`cfg`), PC specs typed in the app (`hw`), profile, HUD calibration (`hudCal`), connection flags.
 - `{t:"alert", kind:"gift|follow|greet|likes|likeuser|goal|winner|msg", …}` — one-shot popups (viewer `name`, `avatar` URL, …).
 - `{t:"hud", l, r, hud, min, scene}` — live HUD readings for the panel.
 - `{t:"fx", kind:"bossHit|bossDown|coins|warPush|…"}` — one-shot effects for the mini-game widgets (floating damage numbers, falling coins, …).

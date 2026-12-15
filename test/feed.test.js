@@ -11,10 +11,10 @@ async function feedClient(port) {
 const chat = (id, n, text) => ({ user: user(id, n, avatar(1)), comment: text });
 const gift = (id, n, count, d) => ({ user: user(id, n, avatar(1)), repeatCount: count, repeatEnd: 1, gift: { name: "Rose", diamondCount: d, type: 2 } });
 
-test("katalog: feed gift & feed chat ada, tersembunyi secara bawaan di semua kanvas, opsi divalidasi", () => {
+test("katalog: feed gift (terlihat bawaan) & feed chat (tersembunyi: isinya dari penonton) ada di semua kanvas, opsi divalidasi", () => {
   for (const id of ["giftfeed", "chatfeed"]) {
     assert.ok(L.WIDGET_IDS.includes(id), id);
-    for (const c of Object.keys(L.CANVASES)) assert.equal(L.DEFAULT_POS[c][id].visible, false, id + "/" + c);
+    for (const c of Object.keys(L.CANVASES)) assert.equal(L.DEFAULT_POS[c][id].visible, id === "giftfeed", id + "/" + c);
   }
   const w = L.sanitizeWidgets({ giftfeed: { opts: { rows: 99, title: "x".repeat(80), fadeSec: -5, evil: 1 } }, chatfeed: { opts: { rows: 0, hideLinks: "ya" } } }, "portrait");
   assert.equal(w.giftfeed.opts.rows, 8); assert.equal(w.giftfeed.opts.title.length, 24); assert.equal(w.giftfeed.opts.fadeSec, 0); assert.equal(w.giftfeed.opts.evil, undefined);
