@@ -515,6 +515,10 @@ function main(argv = process.argv.slice(2)) {
     allowLan: flag("--lan") || /^(1|true)$/i.test(process.env.ALLOW_LAN || ""), logTail: lg.tail,
     env: { OBS_URL: process.env.OBS_URL || "ws://127.0.0.1:4455", OBS_PASSWORD: process.env.OBS_PASSWORD || "", OBS_GAME_SOURCE: process.env.OBS_GAME_SOURCE || "", PROFILE: process.env.PROFILE || "", OBS_EXE: process.env.OBS_EXE || "", SIGN_API_KEY: process.env.SIGN_API_KEY || "", TIKTOK_STALE_MS: process.env.TIKTOK_STALE_MS || "" }
   });
+  if (process.env.LIVEDECK_PARENT_PID) require("./parent-watch").watchParent(process.env.LIVEDECK_PARENT_PID, () => {
+    console.log("Aplikasi LiveDeck sudah tertutup; server ikut berhenti.");
+    Promise.resolve().then(() => app.close()).catch(() => {}).then(() => process.exit(0));
+  });
   app.start().then(() => {
     if (flag("--verbose") || /^(1|true)$/i.test(process.env.LOG_CONSOLE || "")) return;
     // Setelah info awal, jangan menulis lagi ke jendela CMD: di Windows, mengklik jendela itu (mode Select/QuickEdit) menjeda program yang menulis ke sana.

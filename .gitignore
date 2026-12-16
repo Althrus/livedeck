@@ -8,3 +8,4 @@ settings.json
 obs-password.txt
 .DS_Store
 Thumbs.db
+dist/

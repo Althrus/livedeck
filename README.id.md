@@ -24,7 +24,15 @@
 - **Mode demo** — coba semuanya tanpa live.
 - Privat secara bawaan: server hanya lokal, tanpa cloud, tanpa telemetri.
 
-## Mulai cepat (Windows)
+## Mulai cepat (Windows): aplikasi desktop
+
+1. Unduh **`LiveDeck-Setup-x.y.z.exe`** (di halaman Releases) dan klik dua kali. Tidak perlu Node.js, CMD, atau browser, dan tidak perlu hak administrator. Pilih folder (atau biarkan bawaan), lalu *Jalankan LiveDeck*. Alternatif tanpa instalasi: `LiveDeck-Portable-x.y.z.exe`.
+2. Di jendela LiveDeck, buka **Kontrol live → Koneksi**, isi **username TikTok** (dan password OBS jika ada), tekan *Simpan koneksi*. Mulai TikTok LIVE-mu; LiveDeck tersambung dan menyambung ulang sendiri.
+3. Di OBS atau TikTok LIVE Studio tambahkan Browser Source ke `http://localhost:8080/overlay` (1080x1920). Alamatnya juga ada di tab **Overlay** (tombol salin) dan di ikon LiveDeck dekat jam (klik kanan → *Salin alamat overlay*).
+
+Menutup jendela **menyembunyikan** LiveDeck ke ikon dekat jam supaya overlay tidak mati saat live; untuk menutup sepenuhnya klik kanan ikon → *Keluar*. Pengaturan dan data ada di `%APPDATA%\LiveDeck` (ikon dekat jam → *Buka folder data*) dan tidak terhapus saat memperbarui. Windows SmartScreen bisa menampilkan "Publisher tidak dikenal" karena installer belum ditandatangani: klik *More info → Run anyway*.
+
+### Jalankan dari kode sumber (opsional)
 
 1. Pasang [Node.js](https://nodejs.org) (LTS) dan [OBS](https://obsproject.com).
 2. Unduh/clone repo ini, klik dua kali **`start-demo.bat`** untuk melihat tampilannya dengan event palsu.
@@ -82,6 +90,8 @@ LiveDeck sengaja **tidak punya fitur yang menekan tombol di game** (anti-cheat b
 ```bash
 npm test        # tes otomatis, tanpa jaringan/OBS
 npm run demo
+npm run app     # aplikasi desktop (Electron) dari kode sumber
+npm run installer   # membuat dist/LiveDeck-Setup-x.y.z.exe (Linux/macOS/CI, tanpa Wine); di Windows: npm run dist
 ```
 Gambaran arsitektur: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Kontribusi: [CONTRIBUTING.md](CONTRIBUTING.md).
 

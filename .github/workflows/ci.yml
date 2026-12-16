@@ -12,4 +12,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "${{ matrix.node }}", cache: npm }
       - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
       - run: npm test

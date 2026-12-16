@@ -25,7 +25,15 @@
 - **Demo mode** — try everything without going live.
 - Private by default: local-only server, no cloud, no telemetry.
 
-## Quick start (Windows)
+## Quick start (Windows): desktop app
+
+1. Download **`LiveDeck-Setup-x.y.z.exe`** (Releases page) and double-click it. No Node.js, no terminal, no browser, no admin rights needed. Pick a folder (or keep the default) and launch LiveDeck. No-install alternative: `LiveDeck-Portable-x.y.z.exe`.
+2. In the LiveDeck window open **Kontrol live → Koneksi**, enter your **TikTok username** (and the OBS password if you set one) and press *Simpan koneksi*. Start your TikTok LIVE; LiveDeck connects and reconnects by itself.
+3. In OBS or TikTok LIVE Studio add a Browser Source at `http://localhost:8080/overlay` (1080x1920). The address is also in the **Overlay** tab (copy button) and in the LiveDeck tray icon (right-click → *Salin alamat overlay*).
+
+Closing the window **hides** LiveDeck to the tray so the overlay does not die mid-stream; right-click the tray icon → *Keluar* to quit completely. Settings and data live in `%APPDATA%\LiveDeck` (tray icon → *Buka folder data*) and survive updates. Windows SmartScreen may warn about an unknown publisher because the installer is not code-signed: *More info → Run anyway*.
+
+### Run from source (optional)
 
 1. Install [Node.js](https://nodejs.org) (LTS) and [OBS](https://obsproject.com).
 2. Download/clone this repo, double-click **`start-demo.bat`** to see it working with fake events.
@@ -90,6 +98,8 @@ LiveDeck intentionally has **no feature that sends key presses to games** (anti-
 ```bash
 npm test        # automated tests, no network/OBS required
 npm run demo
+npm run app     # desktop app (Electron) from source
+npm run installer   # builds dist/LiveDeck-Setup-x.y.z.exe (Linux/macOS/CI, no Wine); on Windows: npm run dist
 ```
 Architecture overview: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 

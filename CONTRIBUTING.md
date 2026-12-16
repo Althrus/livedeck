@@ -10,7 +10,10 @@ cd livedeck
 npm install
 npm run demo      # fake events, no TikTok/OBS needed → http://localhost:8080/overlay
 npm test          # runs the whole test-suite (no network, no OBS needed)
+npm run app       # the Electron desktop app (electron/main.js) from source; F12 = DevTools
+npm run installer # dist/LiveDeck-Setup-x.y.z.exe without Wine (build/installer.nsi); `npm run dist` on Windows
 ```
+The desktop app only wraps the server: it spawns `src/server.js` under `scripts/supervisor.js` (as `ELECTRON_RUN_AS_NODE`), keeps user data in `%APPDATA%\LiveDeck`, and never changes server behaviour. `electron`, `electron-builder` and `resedit` are build tools (devDependencies, pinned to exact versions; use releases at least two weeks old).
 
 ## Easiest way to contribute: add a game profile
 
