@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 — redesigned interface
+- **New look for the whole panel and the overlay editor.** Shared design system (`public/assets/ui.css`): refined dark palette, Inter/Outfit typography, consistent buttons, inputs, switches, sliders, cards, scrollbars and toasts. Fonts (Inter, Outfit, Poppins; SIL OFL) are now bundled, so the app looks right offline and no longer loads anything from Google Fonts (the stream overlay itself is unchanged).
+- **Kontrol live is no longer one endless page.** Five sub-tabs: Ringkasan, Interaksi, Koneksi & PC, Pengaturan, Sistem. A first-run **"Siap live dalam 3 langkah"** checklist (TikTok account, OBS, overlay address) shows what is done and what is next, with one-click actions; the first launch jumps straight to the connection form.
+- New sidebar (grouped menu, logo, always-available *Salin alamat overlay* button), page title + status pills + KPI tiles in the header, amber (not red) notice for the optional OBS link, bottom navigation on narrow screens.
+- Fixed: the overlay editor preview would have turned opaque white with a dark-themed parent (iframe `color-scheme` mismatch); transparency/checkerboard preview preserved.
+- Behaviour, element IDs and the websocket protocol are unchanged; tests: 125 passing (`test/desktop.test.js` covers local fonts, no external font sources, unique IDs and that every ID the script uses exists).
+
 ## 0.5.0 — desktop app (.exe)
 - **LiveDeck is now a Windows desktop app.** `LiveDeck-Setup-0.5.0.exe` (per-user installer: no admin, folder choice, Desktop + Start menu shortcuts, entry in *Apps & features*, Indonesian UI) and `LiveDeck-Portable-0.5.0.exe` (no install). No Node.js, terminal or browser needed. The panel opens in its own window; `/overlay` is still a local address for OBS / TikTok LIVE Studio (OBS needs exactly that).
 - The server is unchanged and still runs as a supervised child process (freeze/crash recovery, session restore). New: it stops by itself if the app dies (`LIVEDECK_PARENT_PID`, `src/parent-watch.js`), so no orphan server keeps port 8080 and the OBS URL never changes by surprise. If 8080 is taken the app picks the next free port and says so once.

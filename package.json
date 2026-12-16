@@ -1,6 +1,6 @@
 {
   "name": "livedeck",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Interactive, customizable live-stream overlay for TikTok LIVE with OBS automation and per-game profiles.",
   "license": "MIT",
   "main": "electron/main.js",

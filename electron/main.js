@@ -74,16 +74,16 @@ function maybeOpenObs() {
 
 // ---------- jendela ----------
 const page = (title, body, spin) => "data:text/html;charset=utf-8," + encodeURIComponent(
-  '<!doctype html><meta charset="utf-8"><title>LiveDeck</title><style>html,body{height:100%;margin:0;background:#1d1a20;color:#f1f2f4;font:15px/1.6 system-ui,"Segoe UI",sans-serif}' +
-  "body{display:flex;align-items:center;justify-content:center;text-align:center}div{max-width:480px;padding:24px}h1{font-size:20px;margin:16px 0 8px}p{color:#aeabb4;margin:0}" +
-  ".s{width:34px;height:34px;margin:0 auto;border:3px solid #322d38;border-top-color:#d21f3c;border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style>" +
+  '<!doctype html><meta charset="utf-8"><title>LiveDeck</title><style>html,body{height:100%;margin:0;background:#0e0d12;color:#f1f2f4;font:15px/1.6 system-ui,"Segoe UI",sans-serif}' +
+  "body{display:flex;align-items:center;justify-content:center;text-align:center}div{max-width:480px;padding:24px}h1{font-size:20px;margin:16px 0 8px}p{color:#a09dab;margin:0}" +
+  ".s{width:34px;height:34px;margin:0 auto;border:3px solid #25232d;border-top-color:#e8264a;border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style>" +
   "<div>" + (spin ? '<div class="s"></div>' : "") + "<h1>" + title + "</h1><p>" + body + "</p></div>");
 
 function createWindow() {
   const def = { width: 1280, height: 820, minWidth: 900, minHeight: 600 };
   const { screen } = require("electron");
   const b = fitBounds(prefs.bounds, screen.getAllDisplays().map(d => d.workArea), def);
-  win = new BrowserWindow({ ...b, minWidth: def.minWidth, minHeight: def.minHeight, show: false, backgroundColor: "#1d1a20", title: "LiveDeck", icon: ICON, autoHideMenuBar: true,
+  win = new BrowserWindow({ ...b, minWidth: def.minWidth, minHeight: def.minHeight, show: false, backgroundColor: "#0e0d12", title: "LiveDeck", icon: ICON, autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, devTools: DEV } });
   if (prefs.maximized) win.maximize();
   win.once("ready-to-show", () => win.show());

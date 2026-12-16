@@ -1,0 +1,57 @@
+/* LiveDeck: sistem desain bersama untuk aplikasi (app.html) dan editor overlay (editor.html). Font disimpan lokal: aplikasi tidak butuh internet untuk tampil benar. */
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(/assets/inter-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(/assets/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Outfit";font-weight:100 900;font-display:swap;src:url(/assets/outfit-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Outfit";font-weight:100 900;font-display:swap;src:url(/assets/outfit-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Poppins";font-weight:400;font-display:swap;src:url(/assets/poppins-latin-400.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:500;font-display:swap;src:url(/assets/poppins-latin-500.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:600;font-display:swap;src:url(/assets/poppins-latin-600.woff2) format("woff2")}
+
+:root{
+  --bg:#0e0d12;--sf:#15141a;--sf2:#1b1a22;--in:#0b0a0f;--ln:#25232d;--ln2:#363341;
+  --tx:#f5f5f7;--mu:#a09dab;--mu2:#6e6b79;
+  --rd:#e8264a;--rd2:#ff5d78;--rdg:rgba(232,38,74,.14);--ok:#34d399;--wn:#f5b942;--bl:#4da3ff;
+  --r:10px;--rc:14px;--sh:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.28);
+  --f:"Inter",system-ui,"Segoe UI",sans-serif;--fd:"Outfit","Inter",system-ui,sans-serif;
+  color-scheme:dark;box-sizing:border-box
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:400 14px/1.55 var(--f);font-feature-settings:"cv11","ss03";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:focus-visible{outline:2px solid var(--rd2);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(232,38,74,.35)}
+*{scrollbar-width:thin;scrollbar-color:var(--ln2) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--ln2);border-radius:8px;border:2px solid var(--bg)}::-webkit-scrollbar-thumb:hover{background:var(--mu2)}::-webkit-scrollbar-track{background:transparent}
+
+button,.btn{font:600 13px/1 var(--f);color:var(--tx);background:var(--sf2);border:1px solid var(--ln2);border-radius:var(--r);padding:10px 14px;cursor:pointer;touch-action:manipulation;transition:background .15s,border-color .15s,transform .05s,box-shadow .15s}
+button:hover:not(:disabled){background:#24222d;border-color:var(--mu2)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:linear-gradient(180deg,var(--rd2),var(--rd));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(232,38,74,.28),0 1px 0 rgba(255,255,255,.25) inset}
+button.pri:hover:not(:disabled){filter:brightness(1.08);background:linear-gradient(180deg,var(--rd2),var(--rd))}
+button.ghost{background:transparent;border-color:var(--ln)}
+button.ghost:hover:not(:disabled){background:var(--sf2)}
+button.wide{width:100%}
+input,textarea,select{width:100%;font:500 14px var(--f);color:var(--tx);background:var(--in);border:1px solid var(--ln);border-radius:var(--r);padding:9px 12px;transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:var(--mu2);font-weight:400}
+input:hover,textarea:hover,select:hover{border-color:var(--ln2)}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--rd);box-shadow:0 0 0 3px var(--rdg)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a09dab' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+textarea{min-height:104px;resize:vertical}
+input[type=file]{padding:7px;font-size:13px;color:var(--mu)}
+input[type=file]::file-selector-button{font:600 12px var(--f);color:var(--tx);background:var(--sf2);border:1px solid var(--ln2);border-radius:8px;padding:6px 10px;margin-right:10px;cursor:pointer}
+input[type=range]{padding:0;height:20px;background:transparent;border:0;box-shadow:none;accent-color:var(--rd)}
+input[type=checkbox]{appearance:none;flex:none;width:38px;height:22px;padding:0;border-radius:999px;background:var(--ln2);border:0;position:relative;cursor:pointer;transition:background .18s;box-shadow:none}
+input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+input[type=checkbox]:checked{background:var(--rd)}input[type=checkbox]:checked::after{transform:translateX(16px)}
+input[type=checkbox]:focus{box-shadow:0 0 0 3px var(--rdg)}
+input[type=color]{width:38px;height:30px;padding:2px;border-radius:8px;cursor:pointer;background:var(--in)}
+p,.note{font-size:13px;color:var(--mu)}
+code{font:500 12px ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--in);border:1px solid var(--ln);border-radius:6px;padding:1px 6px;color:#e8c9d0}
+a{color:var(--rd2);text-decoration:none}a:hover{text-decoration:underline}
+b{font-weight:600;color:var(--tx)}
+canvas{display:block;width:100%;height:auto;border-radius:var(--rc);border:1px solid var(--ln);background:#000}
+dialog{background:var(--sf);color:var(--tx);border:1px solid var(--ln2);border-radius:var(--rc);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(5,4,8,.7);backdrop-filter:blur(3px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

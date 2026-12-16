@@ -14,3 +14,6 @@ Fonts loaded from Google Fonts at runtime: **Outfit** and **Poppins** (SIL Open 
 ## Trademarks and affiliation
 
 LiveDeck is an independent community project. It is **not affiliated with, endorsed by, or sponsored by TikTok / ByteDance, OBS Project, or any game developer or publisher**. Game names in `profiles/` are used only to identify the game a profile is made for. All trademarks belong to their respective owners.
+
+## Fonts bundled in the app (public/assets/*.woff2)
+Inter (c) The Inter Project Authors, Outfit (c) The Outfit Project Authors, Poppins (c) Indian Type Foundry. All three are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org), obtained from the Fontsource npm packages.

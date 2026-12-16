@@ -4,106 +4,132 @@
 <meta charset="utf-8">
 <title>LiveDeck</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/ui.css">
 <style>
-:root{--bg:#1d1a20;--sf:#252128;--ln:#322d38;--tx:#f1f2f4;--mu:#aeabb4;--in:#17141b;--rd:#d21f3c;--ok:#4ade80;box-sizing:border-box}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{background:var(--bg);color:var(--tx);font:400 15px/1.5 "Poppins",system-ui,sans-serif;display:grid;grid-template-columns:220px minmax(0,1fr);overflow:hidden}
-:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
-button{font:600 14px "Poppins",sans-serif;color:var(--tx);background:var(--in);border:1px solid var(--ln);border-radius:12px;padding:11px 14px;cursor:pointer;touch-action:manipulation}
-button:hover{border-color:var(--mu)}button:active{transform:scale(.98)}
-button.pri{background:var(--rd);border-color:var(--rd)}
-button.wide{width:100%}
-input,textarea,select{width:100%;font:500 15px "Poppins",sans-serif;color:var(--tx);background:var(--in);border:1px solid var(--ln);border-radius:10px;padding:9px 12px}
-textarea{min-height:104px;resize:vertical}
-input[type=range]{padding:0;accent-color:var(--rd)}
-p,.note{font-size:13px;color:var(--mu)}
-code{background:var(--in);border-radius:6px;padding:1px 6px;font-size:12px}
-a{color:var(--tx)}
+body{display:grid;grid-template-columns:240px minmax(0,1fr);overflow:hidden}
 
-/* rail */
-#rail{background:var(--sf);border-right:1px solid var(--ln);display:flex;flex-direction:column;gap:4px;padding:18px 12px;min-height:0}
-.brand{font:800 24px "Outfit",sans-serif;padding:2px 12px 18px}.brand span{color:var(--rd)}
-#rail a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--mu);text-decoration:none;font-weight:500}
-#rail a svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#rail a:hover{background:var(--in);color:var(--tx)}
-#rail a[aria-current=page]{background:var(--in);color:var(--tx);box-shadow:inset 3px 0 0 var(--rd)}
-.railnote{margin-top:auto;padding:12px;font-size:12px;color:var(--mu)}
+/* sidebar */
+#rail{background:var(--sf);border-right:1px solid var(--ln);display:flex;flex-direction:column;padding:20px 14px 16px;min-height:0;overflow:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 14px}
+.brand .logo{width:36px;height:36px;flex:none;filter:drop-shadow(0 4px 12px rgba(232,38,74,.25))}
+.brand b{display:block;font:700 19px/1.1 var(--fd);letter-spacing:-.01em}.brand small{font-size:11px;color:var(--mu2)}
+.navh{font:600 10.5px var(--f);letter-spacing:.13em;text-transform:uppercase;color:var(--mu2);padding:16px 10px 6px}
+#rail nav a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:9px;color:var(--mu);font-weight:500;font-size:13.5px;text-decoration:none;position:relative;transition:background .15s,color .15s}
+#rail nav a svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rail nav a:hover{background:var(--sf2);color:var(--tx);text-decoration:none}
+#rail nav a[aria-current=page]{background:var(--rdg);color:#fff}
+#rail nav a[aria-current=page] svg{color:var(--rd2)}
+#rail nav a[aria-current=page]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--rd)}
+.railfoot{margin-top:auto;display:grid;gap:10px;padding-top:16px}
+.railfoot button{display:flex;align-items:center;justify-content:center;gap:8px}
+.railfoot button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.railnote{font-size:11.5px;color:var(--mu2);padding:0 4px;line-height:1.5}
 
-/* main + strip */
+/* header */
 #main{display:flex;flex-direction:column;min-width:0;min-height:0}
-#strip{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--ln)}
+#strip{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:14px 26px;border-bottom:1px solid var(--ln);background:linear-gradient(180deg,#16151c,var(--bg))}
+#strip h1{font:700 21px/1.2 var(--fd);letter-spacing:-.015em;margin-right:auto}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:5px 12px}
-.chip i{width:9px;height:9px;border-radius:50%;background:var(--ln)}
-.chip.on{color:var(--tx)}.chip.on i{background:var(--ok)}
-.stat{min-width:70px}.stat b{display:block;font:800 21px/1.1 "Outfit",sans-serif}.stat span{font-size:12px;color:var(--mu)}
-.stat .bar{height:4px;border-radius:2px;background:var(--ln);margin-top:4px;overflow:hidden}.stat .bar i{display:block;height:100%;width:0;background:var(--rd);transition:width .4s}
-#offline{background:rgba(210,31,60,.16);border-bottom:1px solid var(--rd);padding:8px 20px;font-size:13px}
+.chip{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--mu);background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:6px 13px 6px 11px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ln2);flex:none}
+.chip.on{color:var(--tx);border-color:rgba(52,211,153,.28)}
+.chip.on i{background:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.18);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(52,211,153,.06)}}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:8px 14px 9px;min-width:92px}
+.stat b{display:block;font:700 18px/1.2 var(--fd);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.stat span{font-size:10.5px;color:var(--mu2);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.stat .bar{height:3px;border-radius:2px;background:var(--ln);margin-top:5px;overflow:hidden}.stat .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rd),var(--rd2));transition:width .4s}
+.stat b.bad{color:#ff8a9b}
+#offline{background:var(--rdg);border-bottom:1px solid rgba(232,38,74,.5);padding:9px 26px;font-size:13px}
 #views{flex:1;min-height:0;overflow:auto}
 .view{display:none}.view.on{display:block}
-.page{padding:20px;max-width:1280px;margin:0 auto}
-.pagehead{margin-bottom:16px}.pagehead h1{font:800 26px "Outfit",sans-serif}.pagehead p{margin-top:2px;max-width:70ch}
+.page{padding:24px 26px 40px;max-width:1240px;margin:0 auto}
+.pagehead{margin-bottom:18px}.pagehead h2.t{font:700 19px var(--fd);letter-spacing:-.01em}.pagehead p{margin-top:3px;max-width:72ch}
 
-/* cards */
+/* kartu dan komponen */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
-.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px}
-.card h2{font:700 16px "Outfit",sans-serif;margin-bottom:10px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--rc);padding:20px;box-shadow:var(--sh)}
+.card h2{font:600 14.5px var(--f);letter-spacing:-.005em;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+.card h2::before{content:"";width:3px;height:15px;border-radius:2px;background:linear-gradient(180deg,var(--rd2),var(--rd));flex:none}
 .card.span{grid-column:1/-1}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid .full{grid-column:1/-1}
+.card>p+p,.card>p+.grid{margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .full{grid-column:1/-1}
 .stack>*+*{margin-top:10px}
-.warn{margin-bottom:16px;font-size:13px;background:rgba(210,31,60,.15);border:1px solid var(--rd);border-radius:12px;padding:8px 12px}
-#form{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:32px}
-.f{display:grid;grid-template-columns:1fr 120px;gap:4px 12px;align-items:center;margin-bottom:8px}
-.f label{font-size:13px;color:var(--mu)}.f input{margin:0}.f input[type=checkbox]{width:22px;height:22px;justify-self:end;accent-color:var(--rd)}
+.alert{display:block;font-size:13px;color:#ffd5db;background:var(--rdg);border:1px solid rgba(232,38,74,.38);border-radius:12px;padding:11px 14px}
+.warn{margin-bottom:16px}.setup{margin-bottom:14px}
+.alert.soft,#obsWarn{color:#fde7b0;background:rgba(245,185,66,.1);border-color:rgba(245,185,66,.35)}
+#form{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));column-gap:40px}
+.f{display:grid;grid-template-columns:1fr 130px;gap:4px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}
+.f label{font-size:13px;color:var(--mu)}.f input{margin:0}.f input[type=checkbox]{justify-self:end}
 .f.w{grid-template-columns:1fr}
+.linkstatus{margin-bottom:8px;font-size:13px;color:var(--mu);overflow-wrap:anywhere}.linkstatus.warn{color:#ff9aa8}
+.connform{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px;margin-top:14px}
+.connform .fld,.fld{margin-bottom:12px}.connform label,.fld label{display:block;font-size:12.5px;font-weight:500;color:var(--mu);margin-bottom:5px}
+details.adv{margin:2px 0 14px}details.adv summary{cursor:pointer;font-size:13px;color:var(--mu);padding:4px 0}details.adv summary:hover{color:var(--tx)}
+#connCard.needs{border-color:rgba(232,38,74,.6);box-shadow:0 0 0 3px var(--rdg),var(--sh)}
+#logBox{max-height:340px;overflow:auto;margin-top:12px;padding:12px 14px;background:#08070b;border:1px solid var(--ln);border-radius:12px;font:12px/1.6 ui-monospace,"Cascadia Mono",Consolas,monospace;color:#cfd0d6;white-space:pre-wrap;overflow-wrap:anywhere}
+.hint-hr{height:1px;background:var(--ln);margin:14px 0}
 
-.setup{margin-bottom:12px;padding:12px 14px;border:1px solid var(--rd);border-radius:12px;background:rgba(210,31,60,.12);font-size:14px}
-.linkstatus{margin-bottom:12px;font-size:13px;color:var(--mu);overflow-wrap:anywhere}.linkstatus.warn{color:#ff9aa8}
-.connform{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px}
-.connform .fld{margin-bottom:10px}.connform label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
-details.adv{margin:2px 0 12px}details.adv summary{cursor:pointer;font-size:13px;color:var(--mu)}
-.stat b.bad{color:#ff8a9b}
-#logBox{max-height:300px;overflow:auto;margin-top:10px;padding:10px;background:var(--in);border:1px solid var(--ln);border-radius:12px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-#connCard.needs{border-color:var(--rd);box-shadow:0 0 0 1px var(--rd)}
-/* overlay view */
+/* sub-tab Kontrol live */
+.subtabs{display:flex;gap:4px;padding:4px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;width:max-content;max-width:100%;overflow:auto;margin-bottom:18px}
+.subtabs button{background:transparent;border:0;color:var(--mu);padding:8px 15px;border-radius:9px;font-weight:600;white-space:nowrap}
+.subtabs button:hover{color:var(--tx);background:transparent}
+.subtabs button[aria-selected=true]{background:var(--sf2);color:var(--tx);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 1px 4px rgba(0,0,0,.5)}
+
+/* checklist persiapan */
+.prep{padding:20px 22px;background:linear-gradient(180deg,#1a1820,var(--sf))}
+.prephead{display:flex;align-items:center;gap:12px;margin-bottom:6px}.prephead h2{margin:0}.prephead h2::before{display:none}
+.badge{margin-left:auto;font-size:12px;font-weight:600;color:var(--mu);background:var(--in);border:1px solid var(--ln);border-radius:999px;padding:3px 11px;font-variant-numeric:tabular-nums}
+.badge.ok{color:var(--ok);border-color:rgba(52,211,153,.35)}
+.pbar{height:4px;border-radius:2px;background:var(--ln);margin:10px 0 6px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rd),var(--rd2));transition:width .5s}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.step{display:flex;flex-direction:column;gap:10px;background:var(--in);border:1px solid var(--ln);border-radius:12px;padding:14px;counter-increment:s}
+.steps{counter-reset:s}
+.step .top{display:flex;align-items:center;gap:10px}
+.step .num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font:700 12px var(--f);color:var(--mu);border:1.5px solid var(--ln2)}
+.step .num::before{content:counter(s)}
+.step.done .num{background:var(--ok);border-color:var(--ok);color:#06281c}.step.done .num::before{content:"✓";font-size:14px}
+.step.done{border-color:rgba(52,211,153,.28)}
+.step b{font-size:13.5px}.step p{flex:1;font-size:12.5px;line-height:1.5}
+.step code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step button{margin-top:auto}
+
+/* overlay */
 #v-overlay.on{display:flex;flex-direction:column;height:100%}
-.obsbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--ln);background:var(--sf)}
-.obsbar label{font-size:13px;color:var(--mu)}.obsbar input{flex:1;min-width:200px;max-width:360px;font-size:13px}.obsbar button{padding:8px 14px}
-.obsbar .note{flex-basis:100%}
+.obsbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 26px;border-bottom:1px solid var(--ln);background:var(--sf)}
+.obsbar label{font-size:12.5px;font-weight:500;color:var(--mu)}.obsbar input{flex:1;min-width:200px;max-width:380px;font-size:13px;font-family:ui-monospace,Consolas,monospace}.obsbar button{padding:9px 14px}
+.obsbar .note{flex-basis:100%;font-size:12px}
 .widehint{display:none;padding:10px 20px;font-size:13px;background:var(--sf);border-bottom:1px solid var(--ln)}
-#edFrame{flex:1;width:100%;min-height:0;border:0;background:#111}
+#edFrame{flex:1;width:100%;min-height:0;border:0;background:#0b0a0f}
 
-/* studio */
-.studio{display:grid;grid-template-columns:minmax(280px,420px) minmax(0,1fr);gap:20px;align-items:start}
+/* studio, rekap */
+.studio{display:grid;grid-template-columns:minmax(300px,430px) minmax(0,1fr);gap:22px;align-items:start}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.studio label{display:block;font-size:13px;color:var(--mu);margin:8px 0 4px}
-.studio ol{font-size:13px;color:var(--mu);padding-left:18px;margin-top:10px}.studio ol li{margin-top:4px}
-canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--ln);background:#000}
+.studio label{display:block;font-size:12.5px;font-weight:500;color:var(--mu);margin:10px 0 5px}
+.studio ol{font-size:13px;color:var(--mu);padding-left:18px;margin-top:12px}.studio ol li{margin-top:5px}
 #s_c{max-width:420px}
 .studio .card+.card{margin-top:16px}
-
-/* recap */
-.recap{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:20px;align-items:start}
+.studio h3{font:600 14.5px var(--f);margin-bottom:12px}
+.recap{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:22px;align-items:start}
 #r_none{margin-bottom:12px}
 
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);max-width:520px;width:calc(100% - 32px);background:var(--sf);border:1px solid var(--rd);border-radius:14px;padding:12px 16px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);max-width:520px;width:calc(100% - 32px);background:#1f1d27;border:1px solid var(--ln2);border-left:3px solid var(--rd);border-radius:12px;padding:13px 16px;font-size:13.5px;box-shadow:0 14px 40px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){#toast,.stat .bar i{transition:none}button:active{transform:none}}
 
 /* layar sempit (HP lewat mode LAN): navigasi pindah ke bawah */
+@media (max-width:1100px){.steps{grid-template-columns:1fr}}
 @media (max-width:860px){
   body{grid-template-columns:1fr}
-  #rail{position:fixed;left:0;right:0;bottom:0;z-index:8;flex-direction:row;justify-content:space-around;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--ln)}
-  .brand,.railnote{display:none}
-  #rail a{flex-direction:column;gap:2px;padding:6px 10px;font-size:11px;border-radius:10px}
-  #rail a[aria-current=page]{box-shadow:inset 0 2px 0 var(--rd)}
+  #rail{position:fixed;left:0;right:0;bottom:0;z-index:8;flex-direction:row;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--ln);overflow:visible}
+  #rail nav{display:flex;width:100%;justify-content:space-around}
+  .brand,.railfoot,.navh{display:none}
+  #rail nav a{flex-direction:column;gap:2px;padding:6px 10px;font-size:11px;border-radius:10px}
+  #rail nav a[aria-current=page]::before{left:20%;right:20%;top:0;bottom:auto;width:auto;height:2px;border-radius:0 0 3px 3px}
   #views{padding-bottom:64px}
-  #strip{padding:8px 12px;gap:6px 16px}
-  .page{padding:14px}
+  #strip{padding:10px 14px;gap:8px 14px}#strip h1{width:100%}
+  .kpis{width:100%;flex-wrap:nowrap;gap:8px}.stat{flex:1;min-width:0;padding:6px 9px 7px}.stat b{font-size:15px}.stat span{font-size:9.5px;letter-spacing:.04em}
+  .page{padding:16px 14px 40px}
   .studio,.recap{grid-template-columns:1fr}
   .widehint{display:block}
   #edFrame{min-height:70vh}
@@ -111,33 +137,86 @@ canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid 
 </style>
 </head>
 <body>
-<nav id="rail" aria-label="Navigasi utama">
-  <div class="brand">LiveDeck<span>.</span></div>
-  <a href="#/live" data-v="live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/></svg>Kontrol live</a>
-  <a href="#/overlay" data-v="overlay"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>Overlay</a>
-  <a href="#/studio" data-v="studio"><svg viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14"/></svg>Studio HUD</a>
-  <a href="#/recap" data-v="recap"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Rekap</a>
-  <div class="railnote">Untuk OBS, tambahkan <code>/overlay</code> sebagai Browser Source (lihat tab Overlay).</div>
-</nav>
+<aside id="rail" aria-label="Navigasi utama">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2536"/><stop offset="1" stop-color="#16131c"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="url(#lg)" stroke="#3a3544"/><rect x="17" y="14" width="9" height="35" rx="2.5" fill="#f5f5f7"/><rect x="17" y="40" width="29" height="9" rx="2.5" fill="#f5f5f7"/><circle cx="46" cy="19" r="9" fill="#e8264a" fill-opacity=".25"/><circle cx="46" cy="19" r="6" fill="#e8264a"/></svg>
+    <div><b>LiveDeck</b><small>Overlay TikTok LIVE</small></div>
+  </div>
+  <nav aria-label="Menu">
+    <p class="navh">Siaran</p>
+    <a href="#/live" data-v="live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/></svg>Kontrol live</a>
+    <a href="#/overlay" data-v="overlay"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg>Overlay</a>
+    <p class="navh">Alat</p>
+    <a href="#/studio" data-v="studio"><svg viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14"/></svg>Studio HUD</a>
+    <a href="#/recap" data-v="recap"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Rekap</a>
+  </nav>
+  <div class="railfoot">
+    <button class="ghost" id="railCopy" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>Salin alamat overlay</button>
+    <div class="railnote">Tempel alamat itu di OBS atau TikTok LIVE Studio sebagai Browser Source.</div>
+  </div>
+</aside>
 
 <div id="main">
   <header id="strip">
+    <h1 id="pageTitle">Kontrol live</h1>
     <div class="chips"><span class="chip" id="cT"><i></i><em id="cTt" style="font-style:normal">TikTok</em></span><span class="chip" id="cO"><i></i>OBS</span><span class="chip" id="cS"><i></i>Server</span></div>
-    <div class="stat"><b id="sV">-</b><span>penonton</span></div>
-    <div class="stat"><b id="sC">-</b><span>koin</span></div>
-    <div class="stat"><b id="sG">-</b><span>target gift</span><div class="bar"><i id="sGb"></i></div></div>
-    <div class="stat"><b id="sAge">-</b><span>data terakhir</span></div>
+    <div class="kpis">
+      <div class="stat"><b id="sV">-</b><span>penonton</span></div>
+      <div class="stat"><b id="sC">-</b><span>koin</span></div>
+      <div class="stat"><b id="sG">-</b><span>target gift</span><div class="bar"><i id="sGb"></i></div></div>
+      <div class="stat"><b id="sAge">-</b><span>data terakhir</span></div>
+    </div>
   </header>
   <div id="offline" role="alert" hidden>Terputus dari LiveDeck. Menyambung ulang...</div>
 
   <div id="views">
     <!-- ============ Kontrol live ============ -->
     <section class="view" id="v-live"><div class="page">
-      <div class="pagehead"><h1>Kontrol live</h1><p>Semua yang kamu butuhkan saat siaran: tes, polling, giveaway, mini-game, kalibrasi HUD, dan pengaturan.</p></div>
-      <div class="warn" id="obsWarn" hidden>OBS belum tersambung. Pindah scene otomatis (match &harr; lobby) tidak aktif.</div>
+      <div class="warn alert" id="obsWarn" hidden>OBS belum tersambung. Pindah scene otomatis (match &harr; lobby) tidak aktif.</div>
+      <div class="subtabs" id="subtabs" role="tablist" aria-label="Bagian Kontrol live">
+        <button role="tab" data-g="ringkasan" type="button">Ringkasan</button>
+        <button role="tab" data-g="interaksi" type="button">Interaksi</button>
+        <button role="tab" data-g="koneksi" type="button">Koneksi &amp; PC</button>
+        <button role="tab" data-g="pengaturan" type="button">Pengaturan</button>
+        <button role="tab" data-g="sistem" type="button">Sistem</button>
+      </div>
       <div class="cards">
-        <div class="card span" id="connCard"><h2>Koneksi</h2>
-          <div class="setup" id="setupBanner" hidden>Mulai di sini: isi <b>username TikTok</b> akunmu lalu tekan <b>Simpan koneksi</b>. Tidak perlu mengubah file atau memakai CMD.</div>
+        <div class="card span prep" id="prep" data-g="ringkasan">
+          <div class="prephead"><h2 id="prepTitle">Siap live dalam 3 langkah</h2><span class="badge" id="prepBadge">0 / 3</span></div>
+          <div class="pbar"><i id="prepBar"></i></div>
+          <ol class="steps">
+            <li class="step" id="pr1"><div class="top"><span class="num"></span><b>Akun TikTok</b></div><p id="pr1t">Menunggu data...</p><button class="pri" id="pr1b" type="button">Isi username</button></li>
+            <li class="step" id="pr2"><div class="top"><span class="num"></span><b>Sambungkan OBS</b></div><p id="pr2t">Menunggu data...</p><button id="pr2b" type="button">Atur koneksi OBS</button></li>
+            <li class="step" id="pr3"><div class="top"><span class="num"></span><b>Pasang overlay</b></div><p id="pr3t">Menunggu data...</p><code id="prUrl"></code><button class="pri" id="pr3b" type="button">Salin alamat overlay</button></li>
+          </ol>
+        </div>
+        <div class="card" data-g="ringkasan"><h2>Tes tanpa live</h2>
+          <div class="grid"><button class="pri" data-c="testGift">Tes alert gift</button><button data-c="testGoal">Tes target tercapai</button>
+          <button data-c="testBigGift">Tes gift besar</button><button data-c="testFollow">Tes pengikut baru</button>
+          <button class="full" data-c="resetGoal">Reset target gift</button></div></div>
+        <div class="card" data-g="ringkasan"><h2>Pesan ke layar</h2>
+          <div class="stack"><input id="msg" placeholder="Contoh: Giveaway 10 menit lagi" maxlength="120">
+          <button class="wide" id="say">Tampilkan di overlay</button></div></div>
+        <div class="card" data-g="ringkasan"><h2>Rekap live</h2>
+          <div class="grid"><button class="pri" id="rec">Buat rekap sekarang</button><a href="#/recap"><button class="wide" tabindex="-1">Lihat rekap</button></a></div>
+          <p style="margin-top:10px">Rekap juga dibuat otomatis saat live berakhir.</p></div>
+        <div class="card" data-g="interaksi"><h2>Polling penonton</h2>
+          <textarea id="pt" placeholder="Baris 1: pertanyaan&#10;Baris 2-5: pilihan (penonton mengetik 1, 2, 3, 4)"></textarea>
+          <div class="grid" style="margin-top:10px"><button class="pri" id="pStart">Mulai polling</button><button id="pEnd">Akhiri polling</button></div></div>
+        <div class="card" data-g="interaksi"><h2>Giveaway</h2>
+          <div class="stack"><input id="prize" placeholder="Hadiah (opsional)" maxlength="40">
+          <div class="grid"><button class="pri" id="rJoin">Undi dari !join</button><button id="rGift">Undi dari gifter</button></div>
+          <p id="rInfo"></p><button class="wide" id="rReset">Reset peserta !join</button></div></div>
+        <div class="card span" data-g="interaksi"><h2>Mini-game interaktif</h2>
+          <p style="margin-bottom:10px">Nyalakan widget-nya di tab <a href="#/overlay">Overlay</a> (Boss battle, Tarik tambang tim, Toples koin). Nama tim dan HP boss diatur di Pengaturan di bawah.</p>
+          <div class="grid"><button data-c="testBossHit">Tes pukulan boss</button><button data-c="bossReset">Reset boss</button>
+          <button data-c="testWarPush" data-x='{"side":"a"}'>Tes dorong tim 1</button><button data-c="testWarPush" data-x='{"side":"b"}'>Tes dorong tim 2</button>
+          <button data-c="warNewRound">Ronde baru</button><button data-c="warReset">Reset tim &amp; skor</button>
+          <button data-c="testJar">Tes koin</button><button data-c="testJar" data-x='{"tier":3}'>Tes koin besar</button>
+          <button class="full" data-c="jarReset">Kosongkan toples</button></div>
+          <p style="margin-top:10px">Tarik tambang: penonton memilih tim dengan mengetik perintah (otomatis dari nama tim, mis. <code>!merah</code>). Like dan gift timnya mendorong bar.</p></div>
+        <div class="card span" data-g="koneksi" id="connCard"><h2>Koneksi</h2>
+          <div class="setup alert" id="setupBanner" hidden>Mulai di sini: isi <b>username TikTok</b> akunmu lalu tekan <b>Simpan koneksi</b>. Tidak perlu mengubah file atau memakai CMD.</div>
           <p class="linkstatus" id="linkStatus" role="status"></p>
           <p class="linkstatus" id="healthLine"></p>
           <div class="connform">
@@ -152,8 +231,7 @@ canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid 
             <p style="margin-top:4px">Hanya perlu jika koneksi TikTok sering dibatasi (error 429). Menghapus key berlaku penuh setelah LiveDeck dijalankan ulang.</p></div></details>
           <div class="grid"><button class="pri" id="c_save">Simpan koneksi</button><button id="c_reconn">Sambungkan ulang TikTok</button></div>
           <p style="margin-top:10px">Disimpan di komputer ini (<code>data/connection.json</code>) dan diutamakan dibanding file <code>.env</code>. Password tidak pernah ditampilkan kembali; kolom kosong berarti tidak diubah. Perubahan langsung berlaku, tanpa menjalankan ulang (lokasi OBS dipakai saat LiveDeck dijalankan berikutnya).</p></div>
-
-        <div class="card span" id="specCard"><h2>Spesifikasi PC</h2>
+        <div class="card span" data-g="koneksi" id="specCard"><h2>Spesifikasi PC</h2>
           <p style="margin-bottom:12px">Isi sendiri, tidak ada deteksi otomatis. Tampil bergantian di widget <b>Spek PC</b> di overlay dan dipakai untuk balasan <code>!spek</code>. Kolom yang kosong dilewati.</p>
           <div class="connform">
             <div class="fld"><label for="sp_cpu">CPU</label><input id="sp_cpu" autocomplete="off" spellcheck="false" maxlength="120" placeholder="contoh: Ryzen 7 5800X3D"></div>
@@ -163,59 +241,25 @@ canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid 
           </div>
           <div class="fld"><label for="sp_text" style="display:block;font-size:13px;color:var(--mu);margin-bottom:4px">Teks balasan !spek (opsional)</label><input id="sp_text" autocomplete="off" maxlength="120" placeholder="kosong = disusun dari CPU · GPU · RAM di atas"></div>
           <button class="pri" id="sp_save" style="margin-top:10px">Simpan spesifikasi</button></div>
-
-        <div class="card"><h2>Polling penonton</h2>
-          <textarea id="pt" placeholder="Baris 1: pertanyaan&#10;Baris 2-5: pilihan (penonton mengetik 1, 2, 3, 4)"></textarea>
-          <div class="grid" style="margin-top:10px"><button class="pri" id="pStart">Mulai polling</button><button id="pEnd">Akhiri polling</button></div></div>
-
-        <div class="card"><h2>Pesan ke layar</h2>
-          <div class="stack"><input id="msg" placeholder="Contoh: Giveaway 10 menit lagi" maxlength="120">
-          <button class="wide" id="say">Tampilkan di overlay</button></div></div>
-
-        <div class="card"><h2>Giveaway</h2>
-          <div class="stack"><input id="prize" placeholder="Hadiah (opsional)" maxlength="40">
-          <div class="grid"><button class="pri" id="rJoin">Undi dari !join</button><button id="rGift">Undi dari gifter</button></div>
-          <p id="rInfo"></p><button class="wide" id="rReset">Reset peserta !join</button></div></div>
-
-        <div class="card"><h2>Tes tanpa live</h2>
-          <div class="grid"><button class="pri" data-c="testGift">Tes alert gift</button><button data-c="testGoal">Tes target tercapai</button>
-          <button data-c="testBigGift">Tes gift besar</button><button data-c="testFollow">Tes pengikut baru</button>
-          <button class="full" data-c="resetGoal">Reset target gift</button></div></div>
-
-        <div class="card"><h2>Mini-game interaktif</h2>
-          <p style="margin-bottom:10px">Nyalakan widget-nya di tab <a href="#/overlay">Overlay</a> (Boss battle, Tarik tambang tim, Toples koin). Nama tim dan HP boss diatur di Pengaturan di bawah.</p>
-          <div class="grid"><button data-c="testBossHit">Tes pukulan boss</button><button data-c="bossReset">Reset boss</button>
-          <button data-c="testWarPush" data-x='{"side":"a"}'>Tes dorong tim 1</button><button data-c="testWarPush" data-x='{"side":"b"}'>Tes dorong tim 2</button>
-          <button data-c="warNewRound">Ronde baru</button><button data-c="warReset">Reset tim &amp; skor</button>
-          <button data-c="testJar">Tes koin</button><button data-c="testJar" data-x='{"tier":3}'>Tes koin besar</button>
-          <button class="full" data-c="jarReset">Kosongkan toples</button></div>
-          <p style="margin-top:10px">Tarik tambang: penonton memilih tim dengan mengetik perintah (otomatis dari nama tim, mis. <code>!merah</code>). Like dan gift timnya mendorong bar.</p></div>
-
-        <div class="card"><h2>Kalibrasi HUD (pindah scene otomatis)</h2>
+        <div class="card" data-g="koneksi"><h2>Kalibrasi HUD (pindah scene otomatis)</h2>
           <p id="hudv" style="margin-bottom:10px">Menunggu OBS...</p>
           <div class="grid"><button class="pri" data-cal="match">Saya sedang di dalam match</button><button data-cal="lobby">Saya sedang di lobby/menu</button>
           <button class="full" id="calReset">Reset kalibrasi</button></div>
           <p id="calv" style="margin-top:10px"></p>
           <p style="margin-top:10px"><b>Cara kerja:</b> tiap detik server membaca dua area HUD di layar game (kiri-bawah dan kanan-bawah). Kalau keduanya cukup terang, dianggap sedang <i>match</i> dan OBS pindah ke scene match; kalau tidak, pindah ke scene lobby.</p>
           <p style="margin-top:6px"><b>Kalibrasi:</b> tekan satu tombol, lalu <b>langsung pindah ke game</b> dan tunggu 5 detik. Lakukan untuk match dan untuk lobby. Tombol ini hanya untuk kalibrasi, bukan untuk memindah scene.</p></div>
-
-        <div class="card"><h2>Rekap live</h2>
-          <div class="grid"><button class="pri" id="rec">Buat rekap sekarang</button><a href="#/recap"><button class="wide" tabindex="-1">Lihat rekap</button></a></div>
-          <p style="margin-top:10px">Rekap juga dibuat otomatis saat live berakhir.</p></div>
-
-        <div class="card span"><h2>Catatan sistem</h2>
+        <div class="card span" data-g="pengaturan"><h2>Pengaturan</h2><div id="form"></div>
+          <button class="pri wide" id="save" style="margin-top:6px">Simpan pengaturan</button></div>
+        <div class="card span" data-g="sistem"><h2>Catatan sistem</h2>
           <p>Catatan terbaru dari LiveDeck (juga tersimpan di <code>data/log.txt</code>). Kirim ini jika ada masalah. Password tidak pernah tercatat. Jendela CMD sengaja hanya menampilkan info awal: <b>jangan klik di dalam jendela CMD saat live</b>, di Windows itu bisa menjeda program.</p>
           <div class="grid" style="margin-top:10px"><button id="logRefresh">Muat ulang</button><button id="logCopy">Salin</button></div>
           <pre id="logBox" tabindex="0" aria-label="Catatan sistem"></pre></div>
-
-        <div class="card span"><h2>Pengaturan</h2><div id="form"></div>
-          <button class="pri wide" id="save" style="margin-top:6px">Simpan pengaturan</button></div>
       </div>
     </div></section>
 
     <!-- ============ Overlay (editor) ============ -->
     <section class="view" id="v-overlay">
-      <div class="obsbar"><label for="obsUrl">Sumber browser OBS</label><input id="obsUrl" readonly><button class="pri" id="obsCopy">Salin URL</button>
+      <div class="obsbar"><label for="obsUrl">Alamat Browser Source</label><input id="obsUrl" readonly><button class="pri" id="obsCopy">Salin URL</button>
         <span class="note">Ukuran sesuai kanvas yang dipilih di editor: 1080x1920 (portrait), 1920x1080 (landscape), 1080x1080 (square). Perubahan di editor langsung tampil di OBS.</span></div>
       <div class="widehint">Editor overlay paling nyaman dipakai di layar komputer.</div>
       <iframe id="edFrame" title="Editor overlay"></iframe>
@@ -223,7 +267,7 @@ canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid 
 
     <!-- ============ Studio HUD ============ -->
     <section class="view" id="v-studio"><div class="page">
-      <div class="pagehead"><h1>Studio HUD</h1><p id="s_note">Layout portrait otomatis: gameplay di tengah (9:16), HUD kiri dan kanan bawah dipotong dan diletakkan di atas area chat TikTok. Tidak perlu mengatur koordinat satu per satu.</p></div>
+      <div class="pagehead"><p id="s_note">Layout portrait otomatis: gameplay di tengah (9:16), HUD kiri dan kanan bawah dipotong dan diletakkan di atas area chat TikTok. Tidak perlu mengatur koordinat satu per satu.</p></div>
       <div class="studio">
         <div>
           <div class="card"><h2>Pengaturan</h2>
@@ -243,13 +287,13 @@ canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid 
               <li>Jika gameplay hitam, buka sumber game dan atur Capture Mode ke Window/Game sesuai biasanya.</li>
             </ol></div>
         </div>
-        <div><h2 style="font:700 16px 'Outfit',sans-serif;margin-bottom:10px">Pratinjau 1080x1920</h2><canvas id="s_c" width="540" height="960"></canvas></div>
+        <div><h3>Pratinjau 1080x1920</h3><canvas id="s_c" width="540" height="960"></canvas></div>
       </div>
     </div></section>
 
     <!-- ============ Rekap ============ -->
     <section class="view" id="v-recap"><div class="page">
-      <div class="pagehead"><h1>Rekap live</h1><p>Kartu ringkasan siaran terakhir, siap diunduh sebagai gambar. Rekap dibuat otomatis saat live berakhir.</p></div>
+      <div class="pagehead"><p>Kartu ringkasan siaran terakhir, siap diunduh sebagai gambar. Rekap dibuat otomatis saat live berakhir.</p></div>
       <div class="recap">
         <div><p id="r_none" hidden>Belum ada rekap. Tekan Buat rekap sekarang untuk membuatnya dari data siaran saat ini.</p>
           <canvas id="r_c" width="1080" height="1920"></canvas></div>
@@ -275,7 +319,7 @@ const fromPath=()=>({"/studio":"studio","/recap":"recap"}[location.pathname]||"l
 function route(){
   let v=(location.hash.match(/^#\/(\w+)/)||[])[1]; if(!VIEWS.includes(v)) v=fromPath();
   VIEWS.forEach(x=>{ $("v-"+x).classList.toggle("on",x===v); const a=document.querySelector('#rail a[data-v="'+x+'"]'); if(x===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
-  document.title=TITLES[v]+" · LiveDeck";
+  document.title=TITLES[v]+" · LiveDeck"; $("pageTitle").textContent=TITLES[v];
   if(v==="overlay"&&!$("edFrame").getAttribute("src")) $("edFrame").src="/editor?embed=1";   // editor dimuat saat pertama dibuka
   if(v==="studio") stDraw();
   if(v==="recap") loadRecap();
@@ -311,7 +355,7 @@ function fillConn(cc,s){
   $("c_obsPw").placeholder=cc.hasObsPassword?"•••••••• tersimpan (ketik untuk mengganti)":"Belum diisi (kosongkan jika OBS tanpa password)";
   $("c_key").placeholder=cc.hasSignKey?"•••••••• tersimpan":"Opsional";
   $("setupBanner").hidden=!cc.needsSetup; $("connCard").classList.toggle("needs",!!cc.needsSetup);
-  if(cc.needsSetup&&!SETUPSHOWN){ SETUPSHOWN=true; $("c_user").focus(); }
+  if(cc.needsSetup&&!SETUPSHOWN){ SETUPSHOWN=true; setGroup("koneksi"); $("c_user").focus(); }
 }
 $("c_save").onclick=()=>{
   const v={ tiktokUser:$("c_user").value, obsUrl:$("c_obsUrl").value, obsGameSource:$("c_obsSrc").value, obsExe:$("c_obsExe").value,
@@ -348,7 +392,7 @@ function renderLink(){
     else{ txt="Tidak tersambung."; chip="TikTok · mati"; }
   }
   const ls=$("linkStatus"); ls.textContent=txt; ls.classList.toggle("warn",warn);
-  $("sAge").textContent=age; $("sAge").classList.toggle("bad",bad); $("cTt").textContent=chip;
+  $("sAge").textContent=age; $("sAge").classList.toggle("bad",bad); $("cTt").textContent=chip; renderPrep(txt);
 }
 setInterval(renderLink,1000);
 
@@ -396,11 +440,42 @@ $("save").onclick=()=>{ const o={}; F.forEach(([k,,t])=>{ const i=$("f_"+k); o[k
 
 // ---------- overlay: URL untuk OBS ----------
 $("obsUrl").value="http://localhost:"+(location.port||8080)+"/overlay";
-$("obsCopy").onclick=async()=>{
-  const i=$("obsUrl"); i.select();
-  try{ await navigator.clipboard.writeText(i.value); }catch(e){ try{ document.execCommand("copy"); }catch(_){} }
-  toast("URL overlay disalin. Tempel di OBS: Add Source > Browser.");
-};
+const OVURL=$("obsUrl").value; $("prUrl").textContent=OVURL;
+let OVCOPIED=false; try{ OVCOPIED=localStorage.getItem("ld_ov_copied")==="1"; }catch(e){}
+async function copyOverlay(){
+  try{ await navigator.clipboard.writeText(OVURL); }catch(e){ const i=$("obsUrl"); i.select(); try{ document.execCommand("copy"); }catch(_){} }
+  OVCOPIED=true; try{ localStorage.setItem("ld_ov_copied","1"); }catch(e){} renderPrep();
+  toast("Alamat overlay disalin. Tempel di OBS: Add Source > Browser.");
+}
+["obsCopy","railCopy","pr3b"].forEach(id=>$(id).onclick=copyOverlay);
+
+// ---------- Kontrol live: sub-tab dan checklist persiapan ----------
+const GROUPS=["ringkasan","interaksi","koneksi","pengaturan","sistem"]; let GROUP="ringkasan";
+function setGroup(g){
+  if(!GROUPS.includes(g)) g="ringkasan"; GROUP=g;
+  document.querySelectorAll("#v-live .cards>[data-g]").forEach(c=>{ c.hidden=c.dataset.g!==g; });
+  document.querySelectorAll("#subtabs [data-g]").forEach(b=>{ const on=b.dataset.g===g; b.setAttribute("aria-selected",on); b.tabIndex=on?0:-1; });
+  if(g==="sistem") loadLog();
+}
+document.querySelectorAll("#subtabs [data-g]").forEach((b,i,all)=>{
+  b.onclick=()=>setGroup(b.dataset.g);
+  b.onkeydown=e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(!d) return; const n=all[(i+d+all.length)%all.length]; n.focus(); setGroup(n.dataset.g); e.preventDefault(); };
+});
+function step(id,done,text,btn){ const li=$(id); li.classList.toggle("done",!!done); if(text!=null) $(id+"t").textContent=text;
+  if(btn){ const b=$(id+"b"); b.textContent=done?btn[1]:btn[0]; b.classList.toggle("pri",!done&&id!=="pr2"); } }
+let PREPTXT="";
+function renderPrep(txt){
+  if(txt!=null) PREPTXT=txt; const s=LAST; if(!s) return;
+  const needs=!!(s.connCfg&&s.connCfg.needsSetup), tk=!!s.conn.tiktok, ob=!!s.conn.obs, noT=!!s.conn.noTikTok;
+  step("pr1",!needs||noT, needs?"Belum ada username TikTok. Isi dulu, tidak perlu mengubah file.":(PREPTXT||"Tersimpan."),["Isi username","Ubah username"]);
+  step("pr2",ob, ob?"OBS tersambung. Pindah scene otomatis aktif.":"Opsional. Buka OBS, aktifkan WebSocket (Tools > WebSocket Server Settings), lalu isi alamat dan password.",["Atur koneksi OBS","Ubah koneksi OBS"]);
+  step("pr3",OVCOPIED, OVCOPIED?"Alamat sudah disalin. Pastikan sudah ditempel di OBS atau TikTok LIVE Studio.":"Salin alamat ini, lalu tambahkan sebagai Browser Source (1080x1920).",["Salin alamat overlay","Salin lagi"]);
+  const n=[!needs||noT,ob,OVCOPIED].filter(Boolean).length; $("prepBadge").textContent=n+" / 3"; $("prepBadge").classList.toggle("ok",n===3);
+  $("prepBar").style.width=(n/3*100)+"%"; $("prepTitle").textContent=n===3?"Semua siap, tinggal mulai live":"Siap live dalam 3 langkah";
+}
+$("pr1b").onclick=()=>{ setGroup("koneksi"); $("c_user").focus(); };
+$("pr2b").onclick=()=>{ setGroup("koneksi"); $("c_obsUrl").focus(); };
+setGroup("ringkasan");
 
 // ---------- studio HUD ----------
 let HUD_L=[.026,.815,.19,.97], HUD_R=[.8,.815,.975,.97], SCENES={match:"Portrait HUD",idle:"Lobby"}, IMG=null;
@@ -422,9 +497,9 @@ function stDraw(){
     x.drawImage(IMG, g.cropX*IMG.width/g.W,0,g.cropW*IMG.width/g.W,IMG.height, 0,0,540,960);
     [g.L,g.R].forEach(h=>x.drawImage(IMG, h.x0*IMG.width/g.W,h.y0*IMG.height/g.H,h.sw*IMG.width/g.W,h.sh*IMG.height/g.H, h.px*k,h.py*k,h.pw*k,h.ph*k));
   }else{
-    x.fillStyle="#2a2630"; x.fillRect(0,0,540,960);
+    x.fillStyle="#1b1a22"; x.fillRect(0,0,540,960);
     x.fillStyle="#aeabb4"; x.font="600 16px Poppins"; x.textAlign="center"; x.fillText("Gameplay (crop tengah 9:16)",270,420);
-    [g.L,g.R].forEach((h,i)=>{ x.fillStyle="#3a3542"; x.fillRect(h.px*k,h.py*k,h.pw*k,h.ph*k); x.fillStyle="#f1f2f4"; x.font="600 14px Poppins"; x.fillText(i?"HUD kanan":"HUD kiri",(h.px+h.pw/2)*k,(h.py+h.ph/2)*k+5); });
+    [g.L,g.R].forEach((h,i)=>{ x.fillStyle="#2a2833"; x.fillRect(h.px*k,h.py*k,h.pw*k,h.ph*k); x.fillStyle="#f1f2f4"; x.font="600 14px Poppins"; x.fillText(i?"HUD kanan":"HUD kiri",(h.px+h.pw/2)*k,(h.py+h.ph/2)*k+5); });
   }
   x.strokeStyle="#d21f3c"; x.lineWidth=2;
   [g.L,g.R].forEach(h=>{ x.beginPath(); x.roundRect((h.px-8)*k,(h.py-8)*k,(h.pw+16)*k,(h.ph+16)*k,11); x.stroke(); });

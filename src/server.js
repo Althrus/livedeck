@@ -84,7 +84,7 @@ function createApp(opts = {}) {
   // ---------- HTTP + WebSocket ----------
   // satu aplikasi (Kontrol, Overlay, Studio, Rekap) di "/"; alamat lama tetap hidup dan membuka tab yang sama. /overlay = halaman transparan untuk OBS, /editor = editor yang ditanam di tab Overlay
   const APP = "app.html", PAGES = { "/": APP, "/app": APP, "/panel": APP, "/studio": APP, "/recap": APP, "/overlay": "overlay.html", "/editor": "editor.html" };
-  const ASSET_TYPES = { ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
+  const ASSET_TYPES = { ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2" };
   const pub = path.join(cfg.ROOT, "public");
   const handle = (req, res) => {
     let u; try { u = new URL(req.url, "http://localhost"); } catch (e) { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("Bad Request"); }
@@ -121,7 +121,7 @@ function createApp(opts = {}) {
     if (u.pathname.startsWith("/assets/")) {   // hanya file .js/.css langsung di public/assets (tanpa subfolder / path traversal)
       const name = u.pathname.slice(8), type = ASSET_TYPES[path.extname(name)];
       if (!type || !/^[A-Za-z0-9._-]+$/.test(name) || name.startsWith(".")) { res.writeHead(404, hdr); return res.end(); }
-      try { const b = fs.readFileSync(path.join(pub, "assets", name)); res.writeHead(200, { ...hdr, "Content-Type": type }); return res.end(b); }
+      try { const b = fs.readFileSync(path.join(pub, "assets", name)); res.writeHead(200, { ...hdr, "Content-Type": type, ...(name.endsWith(".woff2") ? { "Cache-Control": "public, max-age=604800" } : {}) }); return res.end(b); }
       catch (e) { res.writeHead(404, hdr); return res.end(); }
     }
     const f = PAGES[u.pathname]; if (!f) { res.writeHead(404, hdr); return res.end(); }

@@ -65,3 +65,24 @@ test("PAKET: konfigurasi installer lengkap dan kode desktop tidak memakai proses
   assert.ok(/ELECTRON_RUN_AS_NODE/.test(code) && /LIVEDECK_PARENT_PID/.test(code));
   assert.ok(/delete env\.HOST/.test(code) && /delete env\.ALLOW_LAN/.test(code), "server desktop tidak boleh terbuka ke jaringan karena variabel lingkungan");
 });
+
+test("UI: panel memakai font lokal (tanpa internet), sistem desain bersama, dan semua ID yang dibutuhkan JS ada", async () => {
+  const pub = path.join(ROOT, "public"), app = fs.readFileSync(path.join(pub, "app.html"), "utf8"), ed = fs.readFileSync(path.join(pub, "editor.html"), "utf8"), css = fs.readFileSync(path.join(pub, "assets", "ui.css"), "utf8");
+  for (const [n, h] of [["app.html", app], ["editor.html", ed]]) { assert.ok(h.includes('/assets/ui.css'), n + " harus memakai ui.css"); assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(h), n + " tidak boleh memuat font dari internet"); }
+  for (const m of css.matchAll(/url\(\/assets\/([\w.-]+\.woff2)\)/g)) assert.ok(fs.existsSync(path.join(pub, "assets", m[1])), m[1] + " harus ada");
+  const ids = new Set([...app.matchAll(/ id="([^"]+)"/g)].map(m => m[1])); assert.equal(ids.size, [...app.matchAll(/ id="([^"]+)"/g)].length, "ID tidak boleh dobel");
+  for (const m of app.matchAll(/\$\("([A-Za-z0-9_]+)"\)/g)) assert.ok(ids.has(m[1]) || ["f_"].some(p => m[1].startsWith(p)), "JS memakai #" + m[1] + " yang tidak ada di markup");
+  for (const g of ["ringkasan", "interaksi", "koneksi", "pengaturan", "sistem"]) { assert.ok(app.includes('data-g="' + g + '"'), g); }
+  const cards = [...app.matchAll(/<div class="card[^"]*" data-g="(\w+)"/g)]; assert.ok(cards.length >= 11, "semua kartu Kontrol live harus masuk satu sub-tab");
+  // dilayani server dengan tipe yang benar
+  const port = await findFreePort(19300), dir = fs.mkdtempSync(path.join(os.tmpdir(), "ld-ui-"));
+  const c = spawn(process.execPath, [path.join(ROOT, "src", "server.js"), "--no-tiktok"], { stdio: "ignore", env: { ...process.env, PORT: String(port), DATA_DIR: dir } });
+  try {
+    const get = p => new Promise((res, rej) => require("http").get({ host: "127.0.0.1", port, path: p }, r => { const b = []; r.on("data", d => b.push(d)); r.on("end", () => res({ s: r.statusCode, t: r.headers["content-type"], n: Buffer.concat(b).length })); }).on("error", rej));
+    let up = false; for (let i = 0; i < 40 && !up; i++) { try { up = (await get("/healthz")).s === 200; } catch (e) { await new Promise(r => setTimeout(r, 150)); } }
+    assert.ok(up, "server naik");
+    const f = await get("/assets/inter-latin.woff2"); assert.equal(f.s, 200); assert.equal(f.t, "font/woff2"); assert.ok(f.n > 10000);
+    const u = await get("/assets/ui.css"); assert.equal(u.s, 200); assert.match(u.t, /text\/css/);
+    assert.equal((await get("/assets/..%2Fserver.js")).s, 404); assert.equal((await get("/assets/x.exe")).s, 404);
+  } finally { try { c.kill("SIGKILL"); } catch (e) {} fs.rmSync(dir, { recursive: true, force: true }); }
+});
